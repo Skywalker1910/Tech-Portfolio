@@ -10,6 +10,9 @@ import Link from "next/link";
 import BB8Banner from "../components/BB8Banner";
 import ArcadeTeaser from "@/components/ArcadeTeaser";
 import ProjectApplicationPreview from "@/components/ProjectApplicationPreview";
+import { TEACHING_EXPERIENCE, withVerifiedExperience } from "@/lib/content/experience";
+import { AMDOCS_EXPERIENCE } from "@/lib/content/amdocs";
+import { RESEARCH_EXPERIENCE } from "@/lib/content/research";
 import { DEFAULT_PROJECTS } from "@/lib/content/defaults";
 import { withProjectPresentation, featuredWork } from "@/lib/project-presentation";
 import type { ExperienceContent, ProjectContent } from "@/lib/content/types";
@@ -47,6 +50,10 @@ const TAG_ICONS: Record<string, ComponentType<{ size?: number; className?: strin
   "LLM Agents":              Bot,
   "Generative AI":           Bot,
   "Multi-Agent Systems":     Bot,
+  "Agentic AI":              Bot,
+  "LLM Evals":               ClipboardList,
+  "LLMOps":                  Workflow,
+  "vLLM":                    Cpu,
   "Human Behavior Simulation": Brain,
   "Transformers":            Bot,
   "Adversarial AI":          Swords,
@@ -84,19 +91,15 @@ const timelineItems: {
   logo: { type: "image"; src: string; size?: number; filter?: string; darkOnly?: boolean } | { type: "initials"; text: string; bg: string; fg: string };
 }[] = [
   {
-    period: "Apr 2026 – Present",
-    title: "Researcher - LLM Agents and Human Behavior",
-    org: "Clemson University, School of Computing",
-    location: "Clemson, SC / Remote",
+    period: RESEARCH_EXPERIENCE.period,
+    title: `${RESEARCH_EXPERIENCE.title} – ${RESEARCH_EXPERIENCE.department}`,
+    org: `${RESEARCH_EXPERIENCE.organization}, ${RESEARCH_EXPERIENCE.subdepartment}`,
+    location: RESEARCH_EXPERIENCE.location,
     type: "Research",
     color: "orange",
-    tags: ["LLM Agents", "Generative AI", "Multi-Agent Systems", "Human Behavior Simulation", "Python"],
-    logo: { type: "image", src: "/soc-logo.png", size: 187 },
-    bullets: [
-      "Researching whether societies of LLM agents can support or substitute human participants in behavioral pilot studies under Dr. Long Cheng.",
-      "Reproducing behavioral experiments and designing new studies with AgentSociety, YuLan-OneSim, and Generative Agents.",
-      "Developing a taxonomy and metrics for behavioral realism, consistency, and human alignment.",
-    ],
+    tags: RESEARCH_EXPERIENCE.timelineTags ?? [],
+    logo: { type: "image", src: RESEARCH_EXPERIENCE.logo!, size: 187 },
+    bullets: RESEARCH_EXPERIENCE.bullets,
   },
   {
     period: "Jan 2024 – Dec 2025",
@@ -114,34 +117,26 @@ const timelineItems: {
     ],
   },
   {
-    period: "Aug 2024 – Dec 2025",
-    title: "Graduate Teaching Assistant – Applied Data Science",
-    org: "Clemson University, School of Computing",
-    location: "Clemson, SC, USA",
+    period: TEACHING_EXPERIENCE.period,
+    title: TEACHING_EXPERIENCE.title,
+    org: `${TEACHING_EXPERIENCE.organization}, ${TEACHING_EXPERIENCE.subdepartment}`,
+    location: TEACHING_EXPERIENCE.location,
     type: "Work",
     color: "purple",
-    tags: ["Python", "nbgrader", "Coursera", "Curriculum Design"],
-    logo: { type: "image", src: "/soc-logo.png", size: 187 },
-    bullets: [
-      "Designed Jupyter labs across preprocessing, supervised and unsupervised learning, evaluation, and visualization.",
-      "Built Python and nbgrader pipelines that improved scoring consistency and reduced manual grading.",
-      "Maintained course infrastructure and supported students through debugging and office hours.",
-    ],
+    tags: TEACHING_EXPERIENCE.timelineTags ?? [],
+    logo: { type: "image", src: TEACHING_EXPERIENCE.logo!, size: 187 },
+    bullets: TEACHING_EXPERIENCE.bullets,
   },
   {
-    period: "Oct 2021 – Dec 2022",
-    title: "Software Test Engineer",
-    org: "Amdocs",
-    location: "Pune, India",
+    period: AMDOCS_EXPERIENCE.period,
+    title: AMDOCS_EXPERIENCE.title,
+    org: `${AMDOCS_EXPERIENCE.organization} — ${AMDOCS_EXPERIENCE.client}`,
+    location: AMDOCS_EXPERIENCE.location,
     type: "Work",
     color: "pink",
-    tags: ["Test Automation", "Telecom", "Agile", "QA"],
-    logo: { type: "image", src: "/amdocs-logo.png" },
-    bullets: [
-      "Performed end-to-end and API testing for large-scale telecom systems (AT&T).",
-      "Designed test strategies and validation workflows for production releases.",
-      "Collaborated across global Agile teams (US & India).",
-    ],
+    tags: AMDOCS_EXPERIENCE.timelineTags ?? [],
+    logo: { type: "image", src: AMDOCS_EXPERIENCE.logo! },
+    bullets: AMDOCS_EXPERIENCE.bullets,
   },
   {
     period: "Jul 2017 – Jul 2021",
@@ -172,6 +167,7 @@ function TimelineItem({ item, index }: { item: (typeof timelineItems)[0]; index:
   const imageLogo = item.logo.type === "image" ? item.logo : null;
   const isClemsonDegree = imageLogo?.src === "/clemson-university-logo.png";
   const isAmdocsRole = imageLogo?.src === "/amdocs-logo.png";
+  const isResearchRole = item.title === RESEARCH_EXPERIENCE.title || item.title === `${RESEARCH_EXPERIENCE.title} – ${RESEARCH_EXPERIENCE.department}`;
   const isDypcetDegree = imageLogo?.src === "/dypcet-logo.png";
   const usesSplitMobileHeader = isClemsonDegree || isAmdocsRole;
 
@@ -198,7 +194,7 @@ function TimelineItem({ item, index }: { item: (typeof timelineItems)[0]; index:
               alt={item.org}
               width={item.logo.size ?? 160}
               height={item.logo.size ?? 160}
-              className={`rounded opacity-100 hover:scale-105 transition-all duration-200 object-contain${item.logo.darkOnly ? " dypcet-logo" : ""}`}
+              className={`rounded opacity-100 hover:scale-105 transition-all duration-200 object-contain${isAmdocsRole ? " bg-white p-2" : ""}${item.logo.darkOnly ? " dypcet-logo" : ""}`}
               style={item.logo.filter ? { filter: item.logo.filter } : undefined}
               title={item.org}
             />
@@ -284,7 +280,7 @@ function TimelineItem({ item, index }: { item: (typeof timelineItems)[0]; index:
                 alt={item.org}
                 width={isClemsonDegree ? 96 : 160}
                 height={isClemsonDegree ? 96 : 64}
-                className={`${isClemsonDegree ? "h-24 w-24" : "h-16 w-40"} justify-self-end object-contain object-right`}
+                className={`${isClemsonDegree ? "h-24 w-24" : "h-16 w-40"} justify-self-end object-contain object-right${isAmdocsRole ? " rounded-lg bg-white p-2" : ""}`}
                 style={imageLogo.filter ? { filter: imageLogo.filter } : undefined}
               />
             </div>
@@ -318,6 +314,7 @@ function TimelineItem({ item, index }: { item: (typeof timelineItems)[0]; index:
             </li>
           ))}
         </ul>
+        {(isResearchRole || isAmdocsRole || item.title === TEACHING_EXPERIENCE.title) && <Link href={`/experience#${isResearchRole ? RESEARCH_EXPERIENCE.id : isAmdocsRole ? AMDOCS_EXPERIENCE.id : TEACHING_EXPERIENCE.id}`} className="mt-4 inline-block rounded text-sm font-medium text-[var(--accent)] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4">View {isResearchRole ? "AI research" : isAmdocsRole ? "Amdocs" : "Clemson assistant"} experience</Link>}
       </div>
     </motion.div>
   );
@@ -352,7 +349,7 @@ export default function Home() {
 
   useEffect(() => {
     fetch("/api/content/experience").then((r) => r.ok ? r.json() : Promise.reject()).then((items:ExperienceContent[]) => {
-      const work = items.filter((item) => item.showOnTimeline).map((item) => ({ period:item.period, title:item.title, org:`${item.organization}${item.subdepartment ? `, ${item.subdepartment}` : ""}`, location:item.location, type:item.type.toLowerCase().includes("research") ? "Research" : "Work", color:item.accent as ColorKey, tags:item.tags.slice(0, 5), logo:{ type:"image" as const, src:item.logo ?? "/soc-logo.png", size:item.organization === "Amdocs" ? undefined : 187 }, bullets:item.bullets.slice(0, 3) }));
+      const work = items.map(withVerifiedExperience).filter((item) => item.showOnTimeline).map((item) => ({ period:item.period, title:item.title, org:`${item.organization}${item.client ? ` — ${item.client}` : item.subdepartment ? `, ${item.subdepartment}` : ""}`, location:item.location, type:item.type.toLowerCase().includes("research") ? "Research" : "Work", color:item.accent as ColorKey, tags:item.timelineTags ?? item.tags.slice(0, 5), logo:{ type:"image" as const, src:item.logo ?? "/soc-logo.png", size:item.organization === "Amdocs" ? undefined : 187 }, bullets:item.competencies ? item.bullets : item.bullets.slice(0, 3) }));
       const education = timelineItems.filter((item) => item.type === "Education");
       if (work.length) setHomeTimeline([...work, ...education]);
     }).catch(() => {});

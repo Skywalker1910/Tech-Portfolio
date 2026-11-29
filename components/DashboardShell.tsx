@@ -15,6 +15,7 @@ import {
   BrainCircuit,
   Activity,
   Bot,
+  FileText,
 } from "lucide-react";
 
 type NavItem = {
@@ -77,6 +78,7 @@ const navSections: NavSection[] = [
         label: "Experience",
         icon: <Briefcase size={15} />,
       },
+      { href: "/admin/resume", label: "Resume", icon: <FileText size={15} /> },
       {
         href: "/admin/timeline",
         label: "Timeline",

@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 const MAGNETIC_RADIUS = 80; // px — distance at which pull activates
 const MAGNETIC_STRENGTH = 0.35; // 0–1, how much it snaps toward the target
 
-export default function CustomCursor() {
+export default function CustomCursor({ manageDocumentCursor = true }: { manageDocumentCursor?: boolean }) {
   const ringRef = useRef<HTMLDivElement>(null);
   const dotRef  = useRef<HTMLDivElement>(null);
 
@@ -19,12 +19,14 @@ export default function CustomCursor() {
     let rx = -300, ry = -300;
     let raf = 0;
 
-    document.documentElement.style.cursor = "none";
+    const previousCursor = document.documentElement.style.cursor;
+    if (manageDocumentCursor) document.documentElement.style.cursor = "none";
 
     function onMove(e: MouseEvent) { mx = e.clientX; my = e.clientY; }
 
     function getNearestMagnetic(): { cx: number; cy: number; dist: number } | null {
-      const targets = document.querySelectorAll<HTMLElement>(
+      const scope = ring.closest("dialog[open]") ?? document;
+      const targets = scope.querySelectorAll<HTMLElement>(
         "a, button, [role='button'], input, textarea, select"
       );
       let best: { cx: number; cy: number; dist: number } | null = null;
@@ -79,11 +81,11 @@ export default function CustomCursor() {
     raf = requestAnimationFrame(tick);
 
     return () => {
-      document.documentElement.style.cursor = "";
+      if (manageDocumentCursor) document.documentElement.style.cursor = previousCursor;
       document.removeEventListener("mousemove", onMove);
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [manageDocumentCursor]);
 
   return (
     <>

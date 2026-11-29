@@ -1,4 +1,7 @@
 import type { ExperienceContent, ProjectContent } from "./types";
+import { TEACHING_EXPERIENCE } from "./experience";
+import { AMDOCS_EXPERIENCE } from "./amdocs";
+import { RESEARCH_EXPERIENCE } from "./research";
 
 export const DEFAULT_PROJECTS: ProjectContent[] = [
   {
@@ -109,9 +112,9 @@ export const DEFAULT_PROJECTS: ProjectContent[] = [
 ];
 
 export const DEFAULT_EXPERIENCE: ExperienceContent[] = [
-  { id:"clemson-volunteer-researcher", kind:"experience", title:"Researcher - LLM Agents and Human Behavior", organization:"Clemson University", department:"LLM Agents & Human Behavior", subdepartment:"School of Computing", location:"Clemson, SC / Remote", period:"Apr 2026 – Present", type:"Research", summary:"Researching whether societies of Large Language Model agents can realistically simulate human behavior and support early-stage behavioral studies under Dr. Long Cheng.", researchAreas:"Large Language Models · LLM Agents · Multi-Agent Systems · Generative AI · Human Behavior Simulation · AI Evaluation", bulletHeading:"Research & Contributions", tagHeading:"Technologies & Research Tools", bullets:["Researching whether societies of LLM agents can substitute for human participants in behavioral pilot studies.","Reproducing published behavioral experiments and designing new studies with AgentSociety, YuLan-OneSim, Generative Agents, and related multi-agent frameworks.","Developing a taxonomy and metrics for behavioral realism, consistency, and human alignment across decision-making and social scenarios.","Designing Trust Game and Dictator Game experiments to compare LLM-agent decisions with established human data.","Exploring benchmarks for behavioral realism, consistency, and human-agent similarity."], tags:["Python","Large Language Models","Multi-Agent Systems","AgentSociety","YuLan-OneSim","Generative Agents","MiroFish","Literature Review","Experimental Design","Behavioral Evaluation"], logo:"/soc-logo.png", accent:"orange", showOnTimeline:true, published:true, sortOrder:0 },
-  { id:"clemson-graduate-hourly", kind:"experience", title:"Graduate Teaching Assistant", organization:"Clemson University", department:"Applied Data Science", subdepartment:"School of Computing", location:"Clemson, SC, USA", period:"Aug 2024 – Dec 2025", type:"Teaching", bullets:["Designed Jupyter labs and assignments covering data preprocessing, supervised learning, unsupervised learning, model evaluation, and visualization","Built automated grading pipelines with Python and nbgrader to improve scoring consistency and reduce manual effort","Maintained live course infrastructure and resolved notebook and autograder issues","Explained machine-learning concepts and debugged student code during office hours","Collaborated with faculty on curriculum design and Coursera deployment"], tags:["Python","Jupyter","nbgrader","scikit-learn","Pandas","NumPy"], logo:"/soc-logo.png", accent:"violet", showOnTimeline:true, published:true, sortOrder:1 },
-  { id:"amdocs-test-engineer", kind:"experience", title:"Software Test Engineer", organization:"Amdocs", department:"Software Quality Engineering", subdepartment:"Telecom Systems", location:"Pune, India", period:"Oct 2021 – Dec 2022", type:"Software Engineering & QA", bullets:["Performed end-to-end, regression, and integration testing for enterprise telecom systems supporting AT&T","Designed test cases and validation strategies for new features from product requirements and stakeholder input","Ran functional, UI, and API release tests with Selenium and Postman","Triaged defects and collaborated with cross-functional Agile teams in the United States and India","Participated in requirements analysis and production-release validation"], tags:["Postman","Selenium","API Testing","Agile"], logo:"/amdocs-logo.png", accent:"teal", showOnTimeline:true, published:true, sortOrder:2 },
+  RESEARCH_EXPERIENCE,
+  TEACHING_EXPERIENCE,
+  AMDOCS_EXPERIENCE,
 ];
 
 export function defaultsFor(kind: "projects" | "experience") {

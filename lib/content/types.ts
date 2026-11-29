@@ -31,6 +31,26 @@ export type ProjectContent = BaseContent & {
 export type ExperienceContent = BaseContent & {
   kind: "experience";
   organization: string;
+  client?: string;
+  displayPeriod?: string;
+  timelineTags?: string[];
+  metrics?: Array<{ value: string; label: string }>;
+  competencyLayout?: "stacked";
+  competencies?: Array<{ icon: "BrainCircuit" | "Network" | "Database" | "Activity" | "ShieldCheck" | "Users" | "Code2" | "ListChecks" | "Server" | "ChartNoAxesCombined" | "Bug" | "FlaskConical"; heading: string; description: string }>;
+  detailSections?: Array<{ heading: string; bullets: string[] }>;
+  scopeNote?: string;
+  statusLabel?: string;
+  appointment?: string;
+  projectShowcase?: { sectionHeading:string; heading:string; status:string; description:string };
+  researchDetail?: {
+    title:string;
+    paragraphs:string[];
+    status:string;
+    objective:string;
+    architecture:Array<{ layer:string; heading:string; groups:Array<{ heading?:string; items:string[] }> }>;
+    benchmark:{ heading:string; subtitle:string; dimensions:Array<{ heading:string; description:string; metrics:string }> };
+    categories:Array<{ area:string; items:string }>;
+  };
   department: string;
   subdepartment?: string;
   location: string;

@@ -1,0 +1,138 @@
+{
+  "id": "clemson-volunteer-researcher",
+  "kind": "experience",
+  "title": "AI Researcher",
+  "organization": "Clemson University",
+  "department": "LLM Agents & Evaluation",
+  "subdepartment": "School of Computing",
+  "location": "Clemson, SC / Remote",
+  "period": "Apr 2026 – Present",
+  "displayPeriod": "April 2026 – Present",
+  "type": "Research",
+  "appointment": "Volunteer Researcher",
+  "statusLabel": "Current",
+  "summary": "Conducting research on LLM-powered agents and their ability to simulate human behavior, focusing on multi-agent architectures, LLM evaluation, controlled experimentation, scalable inference, and reproducible AI systems.",
+  "researchAreas": "Agentic AI, LLM Engineering & Behavioral Evaluation",
+  "competencies": [
+    { "icon": "Network", "heading": "Agentic AI & Multi-Agent Systems", "description": "Developing persistent agent simulations with autonomous interactions, persona conditioning, and agent orchestration." },
+    { "icon": "ChartNoAxesCombined", "heading": "LLM Evaluation & Benchmarking", "description": "Designing behavioral evals, ablation studies, robustness tests, and comparisons against human baselines." },
+    { "icon": "BrainCircuit", "heading": "Agent Cognitive Architecture", "description": "Exploring episodic memory, semantic retrieval, reflection, reasoning, hierarchical planning, and belief modeling." },
+    { "icon": "Server", "heading": "LLM Inference & LLMOps", "description": "Working on self-hosted inference with vLLM, LiteLLM, continuous batching, caching, and model routing." },
+    { "icon": "FlaskConical", "heading": "Experimental Research", "description": "Designing controlled behavioral experiments, cross-model comparisons, prompt perturbations, and statistical evaluations." },
+    { "icon": "Database", "heading": "Data Engineering & Observability", "description": "Designing asynchronous data pipelines, event sourcing, interaction tracing, state replay, and reproducibility." }
+  ],
+  "projectShowcase": {
+    "sectionHeading": "Current Research — Silicon Society",
+    "heading": "Multi-Agent Simulation & Behavioral Evaluation",
+    "status": "Research and framework development in progress",
+    "description": "Investigating human behavioral fidelity through persistent LLM agent simulations, behavioral economics experiments, and standardized evaluation protocols."
+  },
+  "metrics": [
+    { "value": "100", "label": "Target agent capacity" },
+    { "value": "10", "label": "Experimental protocols" },
+    { "value": "6", "label": "Benchmark dimensions" }
+  ],
+  "bullets": [
+    "Developing multi-agent simulation frameworks based on published research, incorporating memory, reasoning, planning, and multimodal perception.",
+    "Designing LLM evals and behavioral benchmarks through controlled experiments, ablation studies, and cross-model comparisons.",
+    "Working on self-hosted inference infrastructure using vLLM and LiteLLM, exploring asynchronous inference and optimization.",
+    "Designing event-driven data pipelines for agent observability, experiment automation, and reproducibility."
+  ],
+  "timelineTags": ["Agentic AI", "LLM Evals", "Multi-Agent Systems", "Python", "vLLM", "LLMOps"],
+  "tagHeading": "Technologies & Research Areas",
+  "tags": ["Python", "LLMs", "Agentic AI", "Multi-Agent Systems", "LLM Evals", "vLLM", "LiteLLM", "Asyncio", "PostgreSQL", "pgvector", "VLMs", "LLMOps"],
+  "detailSections": [
+    { "heading": "Agentic AI & Multi-Agent Systems", "bullets": [
+      "Developing a persistent multi-agent simulation framework inspired by published research and established architectures, including Generative Agents, AgentSociety, and YuLan-OneSim.",
+      "Designing a simulated town environment intended to support up to 100 autonomous LLM-powered agents with individual personas, relationships, routines, and social interactions.",
+      "Working on agent orchestration, inter-agent communication, environment interaction, event scheduling, and autonomous decision-making.",
+      "Designing a graph-based world representation with structured locations, shared environment state, spatial relationships, and proximity-based agent interactions.",
+      "Exploring asynchronous agent execution and concurrent LLM requests to support scalable multi-agent simulations.",
+      "Reproducing and extending published research methodologies to investigate emergent behavior, cooperation, trust, and social dynamics."
+    ] },
+    { "heading": "LLM Evaluation & Benchmarking", "bullets": [
+      "Designing SilicoSocBench, a standardized evaluation framework for assessing LLM-powered agents as behavioral simulators.",
+      "Developing evaluation methodologies across six benchmark dimensions: distributional fidelity, comparative statics, belief-action consistency, robustness, memory fidelity, and social dynamics.",
+      "Designing cross-model evaluations to compare different LLMs, prompting strategies, agent configurations, and cognitive architectures.",
+      "Exploring ablation studies to isolate the contributions of memory, reflection, reasoning, planning, and persona conditioning.",
+      "Designing prompt perturbation tests to evaluate sensitivity to instruction wording, option ordering, persona attributes, and sampling configurations.",
+      "Investigating behavioral biases, inconsistent decisions, benchmark contamination, and other LLM failure modes.",
+      "Exploring statistical metrics including Wasserstein distance, Jensen-Shannon divergence, and Kolmogorov-Smirnov tests for comparing simulated behavioral distributions against empirical human baselines."
+    ] },
+    { "heading": "Agent Cognitive Architecture", "bullets": [
+      "Designing modular agent architectures incorporating persona conditioning, episodic memory, reflection, reasoning, planning, and autonomous action selection.",
+      "Working on embedding-based semantic memory retrieval using vector similarity alongside recency and importance-based memory scoring.",
+      "Exploring partner-indexed episodic memory and Bayesian belief modeling to investigate how previous interactions influence subsequent agent decisions.",
+      "Investigating hierarchical planning and reflection mechanisms for long-horizon agent behavior and dynamic adaptation.",
+      "Exploring reasoning configurations, including direct responses, chain-of-thought prompting, and Belief-Desire-Intention (BDI) modeling.",
+      "Designing schema-constrained structured outputs and action validation mechanisms to improve consistency between agent decisions and simulated environment state.",
+      "Exploring Vision-Language Models (VLMs) to incorporate visual stimuli and multimodal perception into agent interactions."
+    ] },
+    { "heading": "LLM Inference Infrastructure & LLMOps", "bullets": [
+      "Working on self-hosted inference infrastructure for open-weight language models using vLLM and LiteLLM.",
+      "Exploring model-agnostic inference through OpenAI-compatible API endpoints and configuration-driven model routing.",
+      "Investigating continuous batching, prefix caching, response caching, asynchronous inference, and GPU utilization optimization.",
+      "Designing role-based model routing for agent reasoning, routine decision-making, vision-language processing, and embedding generation.",
+      "Exploring schema-constrained decoding, structured JSON outputs, and model log-probabilities for more reliable and measurable agent behavior.",
+      "Designing inference reliability mechanisms involving request retries, rate limiting, checkpointing, and failure recovery.",
+      "Investigating inference latency, token usage, throughput, and computational cost as part of scalable LLM experimentation.",
+      "Exploring reproducibility controls through frozen model versions, configuration management, sampling parameters, and random seeds."
+    ] },
+    { "heading": "Experimental Research & Statistical Evaluation", "bullets": [
+      "Designing controlled experiments inspired by behavioral economics to investigate trust, cooperation, reciprocity, fairness, and decision-making in LLM-powered agents.",
+      "Working on experimental protocols based on Trust Games, Dictator Games, Ultimatum Games, Public Goods Games, repeated Prisoner's Dilemma, and Gift Exchange Games.",
+      "Designing a suite of 10 experimental protocols covering persona effects, reasoning strategies, memory mechanisms, model diversity, reputation, cooperation, and prompt robustness.",
+      "Investigating the effects of model selection, persona conditioning, memory architecture, and reasoning configurations on simulated behavior.",
+      "Designing randomized agent matching, repeated trials, controlled experimental conditions, and configuration-driven experiment orchestration.",
+      "Exploring statistical evaluation through distributional comparisons, mixed-effects regression, bootstrap confidence intervals, effect-size analysis, and hypothesis testing.",
+      "Designing a longitudinal World Cup simulation scenario to investigate how shared multimodal events influence agent conversations, relationships, and trust.",
+      "Comparing experimental methodologies against published human behavioral studies to assess the validity and limitations of LLM-based simulations."
+    ] },
+    { "heading": "Data Engineering, Observability & Reproducibility", "bullets": [
+      "Designing an event-driven data architecture using Python, asyncio, PostgreSQL, and pgvector to support persistent multi-agent simulations and reproducible experimentation.",
+      "Working on structured event logging for agent observations, memory retrieval, model requests, conversations, decisions, and environment state changes.",
+      "Exploring event sourcing and timestamped interaction records to support traceability, debugging, state reconstruction, and experiment replay.",
+      "Designing relational and vector storage schemas for agent memory, experimental metadata, interaction history, and LLM inference records.",
+      "Exploring batched database ingestion and ETL workflows using PostgreSQL, Parquet, DuckDB, and pandas.",
+      "Designing observability mechanisms for monitoring inference latency, token consumption, request failures, and experimental execution.",
+      "Investigating data-quality validation, structured output verification, and reproducibility through versioned configurations and experiment seeds.",
+      "Exploring replay and visualization interfaces for analyzing agent behavior, interaction histories, and experimental outcomes."
+    ] }
+  ],
+  "researchDetail": {
+    "title": "Silicon Society — Simulating Human Behavior with LLM Agents",
+    "paragraphs": [
+      "Silicon Society is an ongoing research initiative investigating the strengths and limitations of LLM-powered agents as computational models of human behavior.",
+      "The project focuses on developing Meridian Town, a persistent simulated environment designed to support up to 100 autonomous agents with individualized personas, long-term memory, cognitive reasoning, hierarchical planning, multimodal perception, and social interactions.",
+      "The proposed framework integrates controlled behavioral economics experiments into the agents' simulated daily lives, enabling the investigation of trust, cooperation, reciprocity, reputation, and collective behavior across different models, agent configurations, and experimental conditions.",
+      "Alongside the simulation platform, the research focuses on developing SilicoSocBench, a multidimensional evaluation benchmark designed to assess behavioral fidelity, comparative statics, decision consistency, robustness, memory fidelity, and social dynamics.",
+      "The underlying engineering work explores self-hosted LLM inference, asynchronous agent orchestration, vector-based memory retrieval, event-driven data architectures, and reproducible experimentation."
+    ],
+    "status": "Active research and framework development.",
+    "objective": "Establish rigorous evaluation methodologies for understanding when LLM-powered agents can serve as useful tools for behavioral research and where their limitations prevent reliable substitution for human participants.",
+    "architecture": [
+      { "layer":"Layer 1", "heading":"Experiment & Scenario Orchestration", "groups":[{"items":["Behavioral experiments", "Experiment configuration", "Randomized trials", "Scenario injection"]}] },
+      { "layer":"Layer 2", "heading":"Multi-Agent Simulation Engine", "groups":[{"items":["World state", "Virtual clock", "Event scheduler", "Environment interaction", "Agent orchestration"]}] },
+      { "layer":"Layer 3", "heading":"Autonomous LLM Agent Population", "groups":[{"heading":"Agent 1 · Agent 2 · Agent 3 · Agent N", "items":["Persona conditioning", "Episodic memory", "Semantic retrieval", "Reflection", "Reasoning", "Hierarchical planning", "Multimodal perception", "Autonomous action selection"]}] },
+      { "layer":"Layer 4", "heading":"LLM Inference Gateway", "groups":[{"heading":"LiteLLM · Model roles", "items":["vLLM — Main LLM", "vLLM — Fast LLM", "Vision-Language Model", "Embedding Model"]},{"heading":"Capabilities under exploration", "items":["Model routing", "Asynchronous inference", "Continuous batching", "Prefix caching", "Structured outputs"]}] },
+      { "layer":"Layer 5", "heading":"Data & Observability", "groups":[{"heading":"PostgreSQL / pgvector", "items":["Event storage", "Agent memory", "Vector retrieval", "Interaction history"]},{"heading":"Parquet / DuckDB", "items":["ETL", "Analytical data storage", "Statistical analysis"]},{"heading":"Additional capabilities", "items":["Interaction tracing", "Event sourcing", "State replay", "Experiment logging"]}] },
+      { "layer":"Layer 6", "heading":"SilicoSocBench Evaluation", "groups":[{"items":["Distributional Fidelity", "Comparative Statics", "Belief-Action Consistency", "Robustness", "Memory Fidelity", "Social Dynamics"]}] }
+    ],
+    "benchmark": { "heading":"SilicoSocBench", "subtitle":"Behavioral LLM evaluation benchmark · Under development", "dimensions":[
+      { "heading":"01 — Distributional Fidelity", "description":"Compare agent decision distributions with empirical human behavioral distributions.", "metrics":"Wasserstein distance · JS divergence · KS statistic" },
+      { "heading":"02 — Comparative Statics", "description":"Assess whether agents respond appropriately to controlled experimental manipulations.", "metrics":"Effect direction agreement · Slope ratios" },
+      { "heading":"03 — Belief-Action Consistency", "description":"Evaluate whether agent beliefs, plans and actions remain internally consistent.", "metrics":"Correlation · Strategy adherence" },
+      { "heading":"04 — Robustness", "description":"Measure sensitivity to changes in prompts, instruction framing and configurations.", "metrics":"Prompt perturbations · Sensitivity index" },
+      { "heading":"05 — Memory Fidelity", "description":"Assess whether agents accurately recall relevant historical interactions.", "metrics":"Recall accuracy · Longitudinal memory probes" },
+      { "heading":"06 — Social Dynamics", "description":"Evaluate emergent cooperation, reputation, trust networks and collective behavior.", "metrics":"Network clustering · Modularity · Assortativity" }
+    ] },
+    "categories": [
+      {"area":"Programming","items":"Python, SQL, asyncio"},{"area":"Agentic AI","items":"LLM Agents, Multi-Agent Systems, Agent Orchestration"},{"area":"Cognitive Architecture","items":"Episodic Memory, Semantic Retrieval, Reflection, Planning, BDI"},{"area":"Generative AI","items":"LLMs, VLMs, Prompt Engineering, Structured Outputs"},{"area":"LLM Evaluation","items":"LLM Evals, Benchmarking, Ablation Studies, Robustness Testing"},{"area":"Inference Infrastructure","items":"vLLM, LiteLLM, GPU Inference, Continuous Batching, Prefix Caching"},{"area":"Backend Engineering","items":"REST APIs, Pydantic, Event-Driven Architecture"},{"area":"Databases","items":"PostgreSQL, pgvector, Vector Search"},{"area":"Data Engineering","items":"Parquet, DuckDB, pandas, ETL"},{"area":"Statistical Evaluation","items":"SciPy, statsmodels, Bootstrap Analysis, Distributional Metrics"},{"area":"Observability","items":"Prometheus, Grafana, Interaction Tracing"},{"area":"Reproducibility","items":"Hydra, YAML, Configuration Management, Experiment Seeds"},{"area":"Research Foundations","items":"Generative Agents, AgentSociety, YuLan-OneSim"}
+    ]
+  },
+  "logo": "/soc-logo.png",
+  "accent": "orange",
+  "showOnTimeline": true,
+  "published": true,
+  "sortOrder": 0
+}

@@ -78,7 +78,7 @@ BB-8 receives verified retrieved context plus a short conversation window. OpenA
 Model-generated function calls are treated as untrusted suggestions. The server validates them into one of three constrained actions:
 
 - Navigate to an allow-listed portfolio route.
-- Offer the fixed `/Aditya%20More%20-%20Resume.pdf` asset.
+- Offer the stable `/api/resume` endpoint. It serves the private configured S3 object or falls back to the reviewed bundled PDF.
 - Prefill bounded contact fields for visitor review.
 
 Actions execute in the browser. Contact submission always requires the visitor’s explicit final action.

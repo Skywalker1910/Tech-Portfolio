@@ -2,24 +2,31 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { RESUME_SKILL_CATEGORIES, RESUME_SKILLS_SOURCE } from "../lib/resume-skills";
+import { BUNDLED_RESUME_SKILLS_SOURCE, RESUME_SKILL_CATEGORIES, RESUME_SKILLS_SOURCE } from "../lib/resume-skills";
+import { MAX_RESUME_BYTES, validateResumeUpload } from "../lib/resume-config";
 import sharp from "sharp";
 import { DEFAULT_PROJECTS } from "../lib/content/defaults";
 import { validateContent } from "../lib/content/validation";
 import { projectCapture, projectIllustration, withProjectPresentation, featuredWork } from "../lib/project-presentation";
 
 test("Skills page uses the reviewed current resume, not the older alias",async()=>{
-  assert.equal(RESUME_SKILLS_SOURCE,"/Aditya More - Resume.pdf");
-  assert.equal(createHash("sha256").update(await readFile(`public${RESUME_SKILLS_SOURCE}`)).digest("hex"),"0577cedc6e43fab93b980a4dd07b80c3d66fb23b6c8f38e806ec1de8f0f86239","Resume changed: review the Skills section before updating this pinned hash.");
+  assert.equal(RESUME_SKILLS_SOURCE,"/api/resume");
+  assert.equal(createHash("sha256").update(await readFile(BUNDLED_RESUME_SKILLS_SOURCE)).digest("hex"),"6496bd28fcd126e6d2cc129aa56a2f1f3aa2d2437e93acb829d4e2d7e6acaed3","Resume changed: review the Skills section before updating this pinned hash.");
 });
 test("Skills inventory contains only the current resume Skills-section entries",()=>{
   assert.deepEqual(RESUME_SKILL_CATEGORIES.map(category=>[category.title,...category.skills]),[
-    ["Programming","Python","SQL"],
-    ["ML & Statistics","PyTorch","scikit-learn","Hugging Face Transformers"],
-    ["Data & Visualization","pandas","NumPy","seaborn","matplotlib"],
-    ["Tools & Infrastructure","AWS (EC2, S3, Lambda, Amplify, DynamoDB)","Docker","Git/GitHub","GitHub Actions (CI/CD)"],
-    ["Core Areas","Machine Learning","Deep Learning","LLMs","GenAI","RAG","MLOps","Computer Vision"],
+    ["Programming & Data","Python","SQL","pandas","NumPy","Matplotlib","Seaborn"],
+    ["Machine Learning & AI","PyTorch","scikit-learn","TensorFlow","Keras","Transformers","Deep Learning","NLP","Computer Vision"],
+    ["GenAI & LLMs","Agentic AI","RAG","LoRA","LLM Evals","Prompt Engineering","vLLM"],
+    ["Cloud & Infra","AWS","Docker","Linux","HPC","Git","GitHub Actions","CI/CD","MLOps"],
   ]);
+});
+test("resume uploads accept only bounded PDF content",()=>{
+  const header=new TextEncoder().encode("%PDF-1.7");
+  assert.equal(validateResumeUpload({name:"resume.pdf",type:"application/pdf",size:header.length,header}),null);
+  assert.match(validateResumeUpload({name:"resume.txt",type:"text/plain",size:header.length,header})!,/PDF/);
+  assert.match(validateResumeUpload({name:"resume.pdf",type:"application/pdf",size:header.length,header:new TextEncoder().encode("hello")})!,/valid PDF/);
+  assert.match(validateResumeUpload({name:"resume.pdf",type:"application/pdf",size:MAX_RESUME_BYTES+1,header})!,/5 MB/);
 });
 
 test("every project has technical implementation with scoped metrics rather than invented outcomes",()=>{

@@ -1,17 +1,17 @@
 "use client";
 import { motion, useReducedMotion } from "framer-motion";
 import { SiPython, SiPytorch, SiScikitlearn, SiHuggingface, SiPandas, SiNumpy, SiDocker, SiGithub, SiGithubactions } from "react-icons/si";
-import { Cloud, BrainCircuit, BarChart3, Eye, Workflow, FlaskConical, Cpu, Code2, Settings2, Layers, MessageSquareCode, Database, ChartNoAxesColumn, Sparkles, ArrowUpRight } from "lucide-react";
+import { Cloud, BrainCircuit, Eye, Workflow, FlaskConical, Cpu, Code2, Settings2, Layers, MessageSquareCode, Database, ChartNoAxesColumn, Sparkles, ArrowUpRight } from "lucide-react";
 import type { ComponentType } from "react";
 import { RESUME_SKILL_CATEGORIES, RESUME_SKILLS_SOURCE } from "@/lib/resume-skills";
 
 type SkillIcon = ComponentType<{size?:number;className?:string}>;
-const categoryIcons:Record<string,SkillIcon>={programming:Code2,ml:BrainCircuit,data:BarChart3,tools:Settings2,areas:Layers};
+const categoryIcons:Record<string,SkillIcon>={programming:Code2,ml:BrainCircuit,genai:Sparkles,tools:Settings2};
 const skillIcons:Record<string,SkillIcon>={
-  Python:SiPython,SQL:Database,PyTorch:SiPytorch,"scikit-learn":SiScikitlearn,"Hugging Face Transformers":SiHuggingface,
-  pandas:SiPandas,NumPy:SiNumpy,seaborn:FlaskConical,matplotlib:ChartNoAxesColumn,
-  "AWS (EC2, S3, Lambda, Amplify, DynamoDB)":Cloud,Docker:SiDocker,"Git/GitHub":SiGithub,"GitHub Actions (CI/CD)":SiGithubactions,
-  "Machine Learning":BrainCircuit,"Deep Learning":BrainCircuit,LLMs:MessageSquareCode,GenAI:Sparkles,RAG:Database,MLOps:Workflow,"Computer Vision":Eye,
+  Python:SiPython,SQL:Database,pandas:SiPandas,NumPy:SiNumpy,Matplotlib:ChartNoAxesColumn,Seaborn:FlaskConical,
+  PyTorch:SiPytorch,"scikit-learn":SiScikitlearn,TensorFlow:BrainCircuit,Keras:BrainCircuit,Transformers:SiHuggingface,"Deep Learning":BrainCircuit,NLP:MessageSquareCode,"Computer Vision":Eye,
+  "Agentic AI":Sparkles,RAG:Database,LoRA:Layers,"LLM Evals":ChartNoAxesColumn,"Prompt Engineering":MessageSquareCode,vLLM:Cpu,
+  AWS:Cloud,Docker:SiDocker,Linux:Settings2,HPC:Cpu,Git:SiGithub,"GitHub Actions":SiGithubactions,"CI/CD":Workflow,MLOps:Workflow,
 };
 
 export default function Skills() {
@@ -30,7 +30,7 @@ export default function Skills() {
         const CategoryIcon=categoryIcons[category.id];
         return <motion.section key={category.id} aria-labelledby={`skills-${category.id}`} data-skill-card
           initial={reducedMotion?false:{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{duration:.3,delay:reducedMotion?0:index*.04}}
-          className={`overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm ${category.id==="areas"?"md:col-span-2":""}`}>
+          className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
           <div className="relative flex items-center gap-3 overflow-hidden border-b border-[var(--border)] bg-[var(--bg)] px-5 py-5 sm:px-6">
             <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"><CategoryIcon size={18} aria-hidden="true"/></span>
             <div className="relative min-w-0 flex-1">

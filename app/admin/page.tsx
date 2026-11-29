@@ -15,6 +15,7 @@ import {
   BrainCircuit,
   Activity,
   Bot,
+  FileText,
 } from "lucide-react";
 
 type Tile = {
@@ -53,6 +54,15 @@ const tiles: Tile[] = [
     icon: <Briefcase size={22} />,
     accent: "hover:border-emerald-500/40 hover:shadow-emerald-500/10",
     iconBg: "bg-emerald-500/15 text-emerald-400 border-emerald-500/20",
+    available: true,
+  },
+  {
+    href: "/admin/resume",
+    label: "Resume",
+    description: "Upload and replace the PDF served by public resume links.",
+    icon: <FileText size={22} />,
+    accent: "hover:border-amber-500/40 hover:shadow-amber-500/10",
+    iconBg: "bg-amber-500/15 text-amber-500 border-amber-500/20",
     available: true,
   },
   {
