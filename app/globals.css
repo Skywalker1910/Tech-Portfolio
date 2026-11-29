@@ -110,6 +110,8 @@ body {
 
 /* Render the magnetic cursor only for devices with a precise hover pointer. */
 .custom-cursor { display: none; }
+/* Native dialogs occupy the top layer; their own cursor replaces the page cursor. */
+body:has(dialog[open]) > .custom-cursor { visibility: hidden; }
 @media (hover: hover) and (pointer: fine) {
   .custom-cursor { display: block; }
 }
@@ -241,4 +243,53 @@ body {
   background-color: var(--accent);
   color: #fff;
   transform: rotateX(-90deg) translateZ(16px);
+}
+/* Footer layout: keep the legal group centered independently of the arcade CTA. */
+.footer-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Clear the fixed BB-8 trigger at narrow widths without moving the trigger itself. */
+.footer-content { padding-bottom: 8rem; }
+
+.footer-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .75rem;
+  justify-self: center;
+  min-width: 0;
+}
+
+.footer-arcade { justify-self: center; }
+
+@media (min-width: 64rem) {
+  .footer-bottom {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .footer-center {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: row;
+    gap: 1rem;
+  }
+
+  .footer-arcade {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+}
+
+@media (min-width: 90rem) {
+  .footer-content { padding-bottom: 2rem; }
+}
+
+@media (min-width: 64rem) and (max-width: 89.999rem) {
+  .footer-content { padding-bottom: 8rem; }
 }

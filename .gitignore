@@ -74,3 +74,6 @@ Deployment-*/
 /public/games/alien-invasion/
 /public/arcade/flags/
 /artifacts/game-qa/
+
+# Isolated browser state for local Amdocs QA
+/artifacts/amdocs-qa-profile/

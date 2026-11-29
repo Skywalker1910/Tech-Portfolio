@@ -1,3 +1,6 @@
+import { TEACHING_EXPERIENCE, teachingKnowledgeSections, withVerifiedExperience } from "@/lib/content/experience";
+import { amdocsKnowledgeSections, AMDOCS_EXPERIENCE } from "@/lib/content/amdocs";
+import { researchKnowledgeSections, RESEARCH_EXPERIENCE } from "@/lib/content/research";
 import { listContent } from "@/lib/content/repository";
 import type { ExperienceContent, ProjectContent } from "@/lib/content/types";
 import { buildChunksFromDocuments, PORTFOLIO_DOCUMENTS } from "./knowledge";
@@ -22,7 +25,17 @@ function projectDocument(project: ProjectContent): KnowledgeDocument {
   ].filter((section) => section.content.trim()) };
 }
 
-function experienceDocument(role: ExperienceContent): KnowledgeDocument {
+export function experienceDocument(item: ExperienceContent): KnowledgeDocument {
+  const role = withVerifiedExperience(item);
+  if (role.id === TEACHING_EXPERIENCE.id) {
+    return { id:`experience-${role.id}`, title:role.title, route:"/experience", sections:teachingKnowledgeSections() };
+  }
+  if (role.id === AMDOCS_EXPERIENCE.id) {
+    return { id:`experience-${role.id}`, title:role.title, route:"/experience", sections:amdocsKnowledgeSections() };
+  }
+  if (role.id === RESEARCH_EXPERIENCE.id) {
+    return { id:`experience-${role.id}`, title:role.title, route:"/experience", sections:researchKnowledgeSections() };
+  }
   return { id:`experience-${role.id}`, title:role.title, route:"/experience", sections:[
     { heading:"Role", content:`${role.title} at ${role.organization}${role.subdepartment ? `, ${role.subdepartment}` : ""}. ${role.period}. ${role.location}. ${role.type}.` },
     { heading:"Summary", content:[role.summary, role.researchAreas].filter(Boolean).join(" ") },

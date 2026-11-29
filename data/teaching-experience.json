@@ -1,0 +1,89 @@
+{
+  "id": "clemson-graduate-hourly",
+  "kind": "experience",
+  "title": "Graduate Assistant – Applied Data Science",
+  "organization": "Clemson University",
+  "department": "Applied Data Science",
+  "subdepartment": "School of Computing",
+  "location": "Clemson, SC",
+  "period": "Aug 2024 – Dec 2025",
+  "displayPeriod": "August 2024 – December 2025",
+  "type": "Teaching",
+  "summary": "Developed automated evaluation pipelines, machine learning implementations, and reproducible computing environments supporting graduate-level applied data science education.",
+  "metrics": [
+    { "value": "70+", "label": "Students supported" },
+    { "value": "14", "label": "Course modules" },
+    { "value": "16 mo.", "label": "Approx. duration" }
+  ],
+  "competencyLayout": "stacked",
+  "competencies": [
+    { "icon": "BrainCircuit", "heading": "Machine Learning", "description": "Reference implementations covering regression, classification, clustering, preprocessing, and model evaluation." },
+    { "icon": "Code2", "heading": "Python Development", "description": "Developed 28 Jupyter notebooks across 14 modules, with guided labs, programming assignments, and reusable reference solutions." },
+    { "icon": "ListChecks", "heading": "Automated Evaluation", "description": "Python and nbgrader pipelines with hidden tests, assertions, numerical checks, and automated visualization validation." },
+    { "icon": "Server", "heading": "Computing Infrastructure", "description": "Docker, JupyterHub, Coursera Labs, and Palmetto HPC environments supporting reproducible notebook execution." },
+    { "icon": "ChartNoAxesCombined", "heading": "Data Science & Analytics", "description": "Data cleaning, exploratory analysis, feature transformation, model training, cross-validation, and performance evaluation." },
+    { "icon": "Bug", "heading": "Debugging & Reliability", "description": "Investigated runtime failures, dependency issues, grading discrepancies, and technical incidents managed through Salesforce." }
+  ],
+  "bullets": [
+    "Developed 28 Jupyter notebooks across 14 applied data science modules, including guided labs, implementation-based assignments, and Python machine learning reference solutions.",
+    "Built Python and nbgrader automated evaluation pipelines supporting 70+ students, with hidden tests and programmatic validation of model outputs and visualizations.",
+    "Configured Docker, JupyterHub, and Palmetto HPC computing environments supporting reproducible notebook execution and Coursera Labs workflows.",
+    "Investigated grading and runtime failures, managed Salesforce incidents, and collaborated with faculty through code reviews, release validation, and technical office hours."
+  ],
+  "timelineTags": ["Python", "scikit-learn", "nbgrader", "Docker", "JupyterHub", "Palmetto HPC"],
+  "tagHeading": "Technologies",
+  "tags": ["Python", "pandas", "NumPy", "scikit-learn", "Matplotlib", "Seaborn", "Jupyter", "JupyterHub", "nbgrader", "Matplotcheck", "Docker", "Linux", "Palmetto HPC", "Git", "GitHub", "Coursera Labs", "Salesforce"],
+  "detailSections": [
+    {
+      "heading": "Machine Learning & Data Science",
+      "bullets": [
+        "Developed 28 Jupyter notebooks across 14 applied data science modules, consisting of 14 guided labs with embedded coding exercises and 14 comprehensive implementation-based homework assignments.",
+        "Developed Python reference implementations of linear regression, logistic regression, decision trees, Random Forest, K-Nearest Neighbors, Support Vector Machines, K-Means clustering, PCA, and neural networks.",
+        "Implemented workflows covering data cleaning, preprocessing, exploratory data analysis, feature transformation, model training, cross-validation, hyperparameter tuning, and performance evaluation.",
+        "Developed dataset preprocessing scripts and reference solutions using Python, pandas, NumPy, and scikit-learn."
+      ]
+    },
+    {
+      "heading": "Automated Testing & Evaluation",
+      "bullets": [
+        "Developed and maintained Python-based automated evaluation pipelines using nbgrader, supporting programming assessments for 70+ students.",
+        "Implemented hidden test suites, assertion-based validation, numerical tolerance checks, edge-case testing, and input/output shape verification.",
+        "Developed programmatic validation for DataFrames, machine learning outputs, numerical results, and data visualization artifacts.",
+        "Used Matplotcheck to automate verification of Matplotlib visualizations.",
+        "Performed regression testing and release validation of notebooks, reference implementations, and automated grading scripts."
+      ]
+    },
+    {
+      "heading": "Infrastructure & Computing Environments",
+      "bullets": [
+        "Configured Docker-based computing environments and administered JupyterHub instances supporting applied data science workloads.",
+        "Configured computing instances within Clemson's Palmetto HPC infrastructure.",
+        "Installed Python dependencies and maintained execution environments supporting reproducible notebook execution.",
+        "Used Linux command-line tools to troubleshoot runtime failures, dependency issues, and environment configuration problems.",
+        "Supported notebook execution and automated assessment workflows across Coursera Labs and university computing infrastructure."
+      ]
+    },
+    {
+      "heading": "Software Engineering & Reliability",
+      "bullets": [
+        "Used Git and GitHub for version control, code reviews, and collaborative development of notebooks, automated test cases, and reference solutions.",
+        "Investigated grading discrepancies, notebook execution failures, incorrect test outcomes, and software defects through root cause analysis.",
+        "Managed technical support incidents through Salesforce, reproduced reported issues, and implemented or coordinated fixes.",
+        "Conducted regression testing and release validation to maintain the reliability of course software and automated evaluation workflows.",
+        "Developed technical documentation for programming assignments, evaluation requirements, and computing environments."
+      ]
+    },
+    {
+      "heading": "Technical Collaboration",
+      "bullets": [
+        "Collaborated with faculty on the development, validation, and maintenance of graduate-level applied data science materials.",
+        "Conducted technical office hours and code debugging sessions, helping students troubleshoot Python implementations, machine learning algorithms, and data processing workflows."
+      ]
+    }
+  ],
+  "logo": "/soc-logo.png",
+  "accent": "violet",
+  "showOnTimeline": true,
+  "published": true,
+  "sortOrder": 1
+}

@@ -1,0 +1,105 @@
+{
+  "id": "amdocs-test-engineer",
+  "kind": "experience",
+  "title": "Software Test Engineer",
+  "organization": "Amdocs",
+  "client": "AT&T",
+  "department": "Software Quality Engineering",
+  "subdepartment": "Enterprise Telecommunications · OSS/BSS",
+  "location": "Pune, India",
+  "period": "Oct 2021 – Dec 2022",
+  "displayPeriod": "October 2021 – December 2022",
+  "type": "Software Engineering & QA",
+  "summary": "Worked on enterprise telecommunications systems supporting AT&T, spanning ML-driven credit decisioning, Business Support Systems (BSS), Operations Support Systems (OSS), backend validation, cross-system integration, and application reliability.",
+  "competencies": [
+    { "icon": "BrainCircuit", "heading": "ML System Validation", "description": "Validated ML-driven credit decisioning, model outputs, eligibility thresholds, boundary conditions, input scenarios, and downstream order acceptance or rejection." },
+    { "icon": "Network", "heading": "Enterprise System Integration", "description": "Validated interconnected OSS/BSS systems spanning CRM, order management, product catalogues, inventory, billing, service provisioning, network provisioning, and activation." },
+    { "icon": "Database", "heading": "Backend & API Validation", "description": "Validated REST APIs, JSON payloads, SQL transactions, Oracle and MySQL database records, and cross-system data integrity." },
+    { "icon": "Activity", "heading": "Observability & Debugging", "description": "Investigated application failures through Splunk log analysis, API tracing, SQL debugging, root cause analysis, and cross-system defect isolation." },
+    { "icon": "ShieldCheck", "heading": "Software Quality Engineering", "description": "Designed and executed functional, regression, integration, UI, API, and end-to-end test scenarios across enterprise applications." },
+    { "icon": "Users", "heading": "Engineering Collaboration", "description": "Collaborated with defect triage and distributed Agile engineering teams, documented defects in Jira, and coordinated investigation, resolution, and release validation." }
+  ],
+  "bullets": [
+    "Validated ML-driven customer credit decisioning, including model outputs, eligibility thresholds, boundary conditions, and downstream order decisions.",
+    "Performed end-to-end integration testing across enterprise OSS/BSS systems, spanning CRM, billing, order management, provisioning, and activation.",
+    "Validated REST APIs and backend transactions using Postman, SQL, Oracle, and MySQL.",
+    "Investigated complex workflow failures using Splunk log analysis, API tracing, SQL debugging, and cross-system defect triage."
+  ],
+  "timelineTags": ["ML Model Validation", "OSS/BSS", "REST APIs", "SQL", "Splunk", "System Integration"],
+  "tagHeading": "Technologies",
+  "tags": ["SQL", "Oracle", "MySQL", "REST APIs", "JSON", "Postman", "Selenium", "Splunk", "Jira", "OSS/BSS", "ML Model Validation", "Agile"],
+  "detailSections": [
+    {
+      "heading": "Machine Learning Model and Credit Decisioning Validation",
+      "bullets": [
+        "Validated ML-based customer credit eligibility and decisioning systems integrated into AT&T's customer acquisition and order management workflows.",
+        "Evaluated model-generated eligibility outputs against expected business decisions across different customer profiles and input scenarios.",
+        "Designed validation scenarios covering credit eligibility thresholds, decision boundaries, invalid inputs, missing inputs, and edge cases.",
+        "Verified downstream order acceptance and rejection based on model-generated eligibility decisions.",
+        "Investigated discrepancies between expected and actual credit decisions through API responses, application logs, and backend database validation.",
+        "Validated the integration of ML-driven credit decisioning with CRM and downstream order management systems."
+      ]
+    },
+    {
+      "heading": "Business Support Systems (BSS)",
+      "bullets": [
+        "Validated enterprise CRM and customer account management systems.",
+        "Tested customer-facing workflows across online retail platforms and in-store CRM applications.",
+        "Validated order creation, order modifications, and order management workflows.",
+        "Tested product catalogues, product configurations, SKU mappings, and inventory management systems.",
+        "Validated billing systems and associated business workflows.",
+        "Verified data consistency and functional integration between interconnected BSS components."
+      ]
+    },
+    {
+      "heading": "Operations Support Systems (OSS)",
+      "bullets": [
+        "Validated telecommunications service provisioning workflows.",
+        "Tested network provisioning and service activation processes.",
+        "Performed integration testing across BSS and OSS components.",
+        "Investigated failures occurring during downstream service fulfillment and activation workflows.",
+        "Validated end-to-end customer order lifecycles, spanning customer acquisition, credit eligibility, order management, provisioning, activation, and billing."
+      ]
+    },
+    {
+      "heading": "REST API and Backend Validation",
+      "bullets": [
+        "Used Postman to validate REST APIs, JSON request and response payloads, and expected service behavior.",
+        "Executed SQL queries against Oracle and MySQL databases.",
+        "Verified backend database inserts, updates, transactions, customer records, and order records.",
+        "Validated product and SKU mappings and cross-system data consistency.",
+        "Correlated frontend application behavior with API responses and backend database records.",
+        "Investigated integration defects through API request/response analysis and SQL debugging."
+      ]
+    },
+    {
+      "heading": "Application Observability and Root Cause Analysis",
+      "bullets": [
+        "Worked alongside defect triage teams to investigate failing workflows, test scenarios, and integration failures.",
+        "Used Splunk to analyze application logs, error messages, and failure patterns.",
+        "Investigated API requests, responses, and database records to identify potential sources of application failures.",
+        "Participated in root cause analysis and cross-system defect isolation.",
+        "Identified and documented reproducible defects in Jira with relevant technical evidence.",
+        "Coordinated with appropriate engineering teams to support timely defect resolution.",
+        "Supported validation of defect fixes and affected workflows."
+      ]
+    },
+    {
+      "heading": "Software Testing and Release Validation",
+      "bullets": [
+        "Designed test cases and validation strategies based on product requirements, functional specifications, and stakeholder input.",
+        "Conducted functional, regression, integration, UI, API, and end-to-end testing.",
+        "Used Selenium to support UI workflow validation.",
+        "Used Postman to perform REST API testing.",
+        "Validated defect fixes and performed regression testing across interconnected systems.",
+        "Collaborated with distributed Agile engineering teams across India and the United States to support software release quality."
+      ]
+    }
+  ],
+  "scopeNote": "His responsibilities involved validating model outputs, eligibility decisions, input scenarios, and downstream integrations, rather than developing or training the credit decisioning model.",
+  "logo": "/amdocs-logo.png",
+  "accent": "teal",
+  "showOnTimeline": true,
+  "published": true,
+  "sortOrder": 2
+}

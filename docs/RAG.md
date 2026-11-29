@@ -129,7 +129,7 @@ The Responses API can select at most one strict tool per reply:
 | Tool | Server validation | Browser effect |
 |---|---|---|
 | `navigate_portfolio` | Route and label allow lists | Opens the relevant portfolio page while the overlay remains live |
-| `offer_resume` | Fixed action type and bounded label | Renders a download control for `/Aditya%20More%20-%20Resume.pdf` |
+| `offer_resume` | Fixed action type and bounded label | Renders a download control for the stable `/api/resume` endpoint |
 | `prepare_contact_draft` | Bounded first name, last name, email, message, and label | Stores a same-tab draft and opens `/contact` for review |
 
 Tool output is treated as untrusted until `actionFromToolCall` validates it. BB-8 cannot submit the contact form, send an email, choose an arbitrary URL, or perform more than one tool action in a response.

@@ -9,10 +9,10 @@ This document is the source-of-truth inventory for the portfolio’s shipped app
 - About page with animated introduction, career/education timeline, featured projects, technology highlights, career status, and the BB-8 call-to-action banner.
 - Filterable Projects gallery with search, technology and status filters, featured-only filtering, distinct project illustrations with gentle animation, project details, GitHub and live-application links, Hugging Face repositories, and case-study cards. My featured About-page projects use the same previews. Technical summaries distinguish implementation details, scoped evaluation results, and limitations; [Project showcase](PROJECT_SHOWCASE.md) documents artwork, historical captures, and methodology.
 - Detailed Experience, Education, Skills, Socials, Contact, Notice, and Privacy pages, including mobile timeline layouts that preserve institution branding and content readability.
-- My Skills page mirrors only the Skills section of the linked `public/Aditya More - Resume.pdf`, not additional tools inferred from projects. Its five categories use solid theme-aware surfaces and readable labels. `lib/resume-skills.ts` is the reviewed transcription; regression tests pin the current PDF hash and inventory so I review both when my resume changes. Local browser checks cover title/chip contrast and wrapping at desktop, 390px and 320px widths in light and dark themes.
+- My Skills page mirrors only the Skills section of the reviewed bundled resume, not additional tools inferred from projects. Its four categories use solid theme-aware surfaces and readable labels. `lib/resume-skills.ts` is the reviewed transcription; regression tests pin the current PDF hash and inventory so I review both when my resume changes. Local browser checks cover title/chip contrast and wrapping at desktop, 390px and 320px widths in light and dark themes.
 - Pointer-only custom cursor behavior so touch devices retain native mobile interaction.
 - Live GitHub profile and repository summary through a cached server-side proxy with authenticated-to-public retry and unavailable-state actions.
-- Static resume download at `/Aditya%20More%20-%20Resume.pdf`.
+- Stable resume access at `/api/resume`, backed by a private S3 object when configured and the reviewed bundled PDF otherwise. Authenticated admins can replace it from `/admin/resume` without changing public links.
 - AWS Amplify SSR deployment and an optional GitHub Pages static mirror with graceful notices for server-only features.
 
 ## BB-8 portfolio co-pilot

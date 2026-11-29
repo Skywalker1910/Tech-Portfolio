@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { GraduationCap, Briefcase, Target, MapPin, ShieldCheck, Rocket, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import { TEACHING_EXPERIENCE } from "@/lib/content/experience";
 
 const items = [
   {
@@ -11,7 +12,7 @@ const items = [
   },
   {
     icon: Briefcase,
-    text: "Experience: Graduate Teaching Assistant · Applied Data Science @ Clemson",
+    text: `Experience: ${TEACHING_EXPERIENCE.title} @ Clemson`,
   },
   {
     icon: Target,

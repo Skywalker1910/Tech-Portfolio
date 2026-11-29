@@ -5,7 +5,7 @@ import { ArcadeIcon } from "./ArcadeIcons";
 export default function Footer() {
   return (
     <footer className="mt-16 border-t border-slate-200 dark:border-slate-800">
-      <div className="container-max py-8 flex flex-col items-center gap-6">
+      <div className="footer-content container-max py-8 flex flex-col items-center gap-6">
         {/* Social Icons — uiverse chilly-panda-40 fill-from-bottom */}
         <ul className="social-icons">
           <li className="icon-content">
@@ -46,14 +46,16 @@ export default function Footer() {
           </li>
         </ul>
 
-        <div className="flex w-full flex-wrap items-center justify-between gap-6">
-        <div className="flex flex-wrap items-center gap-4 text-sm text-slate-500">
-          <span>© {new Date().getFullYear()} Aditya More</span>
-          <a href="/notice" className="hover:text-slate-400 transition-colors">Notice</a>
-          <a href="/privacy" className="hover:text-slate-400 transition-colors">Privacy</a>
-          <AnalyticsPreferencesButton />
-        </div>
-        <Link href="/games" className="ml-auto inline-flex shrink-0 items-center gap-2 rounded-full border border-orange-500/40 px-5 py-2.5 text-sm font-semibold text-orange-600 transition-colors hover:bg-orange-500/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500 dark:text-orange-400"><ArcadeIcon className="h-5 w-5"/>Visit the arcade</Link>
+        <div className="footer-bottom w-full">
+          <div data-footer-center className="footer-center text-sm text-slate-500">
+            <span>© {new Date().getFullYear()} Aditya More</span>
+            <nav aria-label="Footer legal links" className="flex flex-wrap items-center justify-center gap-4">
+              <a href="/notice" className="hover:text-slate-400 transition-colors">Notice</a>
+              <a href="/privacy" className="hover:text-slate-400 transition-colors">Privacy</a>
+              <AnalyticsPreferencesButton />
+            </nav>
+          </div>
+          <Link href="/games" className="footer-arcade inline-flex shrink-0 items-center gap-2 rounded-full border border-orange-500/40 px-5 py-2.5 text-sm font-semibold text-orange-600 transition-colors hover:bg-orange-500/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500 dark:text-orange-400"><ArcadeIcon className="h-5 w-5"/>Visit the arcade</Link>
         </div>
       </div>
     </footer>

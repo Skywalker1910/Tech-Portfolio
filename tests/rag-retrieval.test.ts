@@ -1,3 +1,4 @@
+import { TEACHING_EXPERIENCE, teachingKnowledgeSections, withVerifiedExperience } from "../lib/content/experience";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { getChatSources, retrievePortfolioContext } from "../lib/rag/retrieval";
@@ -5,10 +6,15 @@ import { budgetEvidence, retrievalDecision, retrievalQuery, sourceText, tokenUpp
 import { legacyHit, PaidBudget, parseJudgment } from "../lib/rag/evaluation";
 import { buildPortfolioContext } from "../lib/portfolio-context";
 import type { RetrievedChunk } from "../lib/rag/types";
+import { AMDOCS_EXPERIENCE, amdocsKnowledgeSections, withVerifiedAmdocs } from "../lib/content/amdocs";
+import { buildChunksFromDocuments, PORTFOLIO_DOCUMENTS } from "../lib/rag/knowledge";
+import { experienceDocument } from "../lib/rag/live-knowledge";
+import { DEFAULT_EXPERIENCE } from "../lib/content/defaults";
 import original from "../evals/rag-cases.json";
 import development from "../evals/rag-development.json";
 import heldout from "../evals/rag-heldout.json";
 import { dollarLimit, evaluationPrice, priceNanoUsd } from "../lib/rag/evaluation-pricing";
+import { RESEARCH_EXPERIENCE, researchKnowledgeSections } from "../lib/content/research";
 
 const chunk = (id:string, content = `Python evidence ${id}`, distance = .2): RetrievedChunk => ({ id, content, distance,
   documentId:id, title:"Python", section:"Overview", href:"/projects", searchText:`Python Overview ${content}` });
@@ -146,3 +152,112 @@ test("dollar reservations include embeddings and generation in the same ledger",
   assert.equal(budget.calls,2);
   assert.ok(budget.reservedNanoUsd<=dollarLimit(.013));
 });
+
+// Amdocs checks exercise both offline evidence and the document sent to ingestion.
+
+test("Amdocs source preserves identity, restores legacy content and leaves other roles intact", () => {
+  const legacy = { ...AMDOCS_EXPERIENCE, title: "Software Engineer", tags: ["QA"], published: false, sortOrder: 9 };
+  const verified = withVerifiedAmdocs(legacy);
+  assert.equal(verified.title, "Software Test Engineer");
+  assert.equal(verified.published, false);
+  assert.equal(verified.sortOrder, 9);
+  assert.equal(verified.timelineTags?.length, 6);
+  assert.equal(verified.bullets.length, 4);
+  for (const other of DEFAULT_EXPERIENCE.filter(role => role.id !== verified.id)) assert.equal(withVerifiedAmdocs(other), other);
+  assert.deepEqual(PORTFOLIO_DOCUMENTS.find(doc => doc.id === "experience")?.sections.filter(section => section.heading.includes("Amdocs")), amdocsKnowledgeSections());
+});
+
+test("Amdocs ingestion preserves document metadata and distinct responsibility sections", () => {
+  const doc = experienceDocument(AMDOCS_EXPERIENCE);
+  assert.equal(doc.id, "experience-amdocs-test-engineer");
+  assert.equal(doc.route, "/experience");
+  assert.equal(doc.title, "Software Test Engineer");
+  assert.equal(doc.sections[0].heading, "Software Test Engineer — Amdocs");
+  assert.ok(doc.sections.some(section => section.heading.includes("Business Support Systems (BSS)")));
+  assert.ok(doc.sections.some(section => section.heading.includes("Operations Support Systems (OSS)")));
+  const ml = doc.sections.find(section => section.heading.includes("Machine Learning Model"))!;
+  assert.ok(ml.content.includes("rather than developing or training"));
+  const chunks = buildChunksFromDocuments([doc]);
+  assert.equal(new Set(chunks.map(chunk => chunk.id)).size, chunks.length);
+  assert.ok(chunks.every(chunk => chunk.documentId === doc.id && chunk.href === doc.route));
+});
+
+for (const fixture of development.filter(row => row.id.startsWith("dev-amdocs-"))) {
+  test(`Amdocs retrieval: ${fixture.id}`, async () => {
+    const liveDocument = experienceDocument(AMDOCS_EXPERIENCE);
+    const liveCorpus = buildChunksFromDocuments([
+      ...PORTFOLIO_DOCUMENTS.map(doc => doc.id === "experience" ? { ...doc, sections: doc.sections.filter(section => !section.heading.includes("Amdocs")) } : doc),
+      liveDocument,
+    ]);
+    for (const corpus of [undefined, liveCorpus]) {
+      const result = await retrievePortfolioContext(fixture.question, { mode: "local", topK: 3, corpus });
+      assert.equal(legacyHit({ question:fixture.question, expectedRoutes:fixture.expectedRoutes, expectedTerms:fixture.expectedTerms }, result.chunks), true,
+        `${corpus ? "ingestion" : "bundled"}: ${fixture.id}: ${result.chunks.map(chunk => chunk.section).join(" | ")}`);
+    }
+  });
+}
+
+
+test("Clemson assistant content stays consistent across the catalog, fallback and ingestion", () => {
+  const role = TEACHING_EXPERIENCE;
+  const legacy = { ...role, title:"Graduate Teaching Assistant", published:false, sortOrder:5, showOnTimeline:false };
+  const verified = withVerifiedExperience(legacy);
+  assert.equal(verified.title, "Graduate Assistant – Applied Data Science");
+  assert.equal(verified.published, false);
+  assert.equal(verified.sortOrder, 5);
+  assert.equal(verified.showOnTimeline, false);
+  assert.equal(role.competencies?.length, 6);
+  assert.equal(role.detailSections?.flatMap(section=>section.bullets).length, 21);
+  assert.equal(role.tags.length, 17);
+  assert.deepEqual(role.metrics?.map(metric=>metric.value), ["70+", "14", "16 mo."]);
+  const doc = experienceDocument(role);
+  assert.equal(doc.id, "experience-clemson-graduate-hourly");
+  assert.equal(doc.route, "/experience");
+  assert.deepEqual(doc.sections, teachingKnowledgeSections());
+  assert.deepEqual(PORTFOLIO_DOCUMENTS.find(doc=>doc.id==="experience")?.sections.filter(section=>(section.heading.includes("Graduate Assistant") || section.heading.startsWith("Applied Data Science assistant —"))), doc.sections);
+  const research = DEFAULT_EXPERIENCE.find(item=>item.id==="clemson-volunteer-researcher")!;
+  assert.deepEqual(withVerifiedExperience(research), { ...research, createdAt:undefined, updatedAt:undefined });
+});
+
+for (const fixture of development.filter(row=>row.id.startsWith("dev-clemson-"))) {
+  test(`Clemson assistant retrieval: ${fixture.id}`, async () => {
+    const liveCorpus = buildChunksFromDocuments([
+      ...PORTFOLIO_DOCUMENTS.map(doc=>doc.id==="experience" ? {...doc,sections:doc.sections.filter(section=>!(section.heading.includes("Graduate Assistant") || section.heading.startsWith("Applied Data Science assistant —")))} : doc),
+      experienceDocument(TEACHING_EXPERIENCE),
+    ]);
+    for (const corpus of [undefined, liveCorpus]) {
+      const result = await retrievePortfolioContext(fixture.question, { mode:"local", topK:3, corpus });
+      assert.equal(legacyHit({question:fixture.question,expectedRoutes:fixture.expectedRoutes,expectedTerms:fixture.expectedTerms},result.chunks),true,
+        `${corpus ? "ingestion" : "bundled"}: ${result.chunks.map(chunk=>chunk.section).join(" | ")}`);
+    }
+  });
+}
+
+test("Clemson AI research content stays consistent across the catalog, fallback and local ingestion", () => {
+  const role = RESEARCH_EXPERIENCE;
+  const legacy = { ...role, title:"Researcher - LLM Agents and Human Behavior", summary:"Legacy", published:false, sortOrder:7, showOnTimeline:false };
+  const verified = withVerifiedExperience(legacy);
+  assert.equal(verified.title, "AI Researcher");
+  assert.equal(verified.department, "LLM Agents & Evaluation");
+  assert.equal(verified.published, false);
+  assert.equal(verified.sortOrder, 7);
+  assert.equal(verified.showOnTimeline, false);
+  assert.equal(role.competencies?.length, 6);
+  assert.equal(role.detailSections?.length, 6);
+  assert.deepEqual(role.metrics?.map(metric=>metric.value), ["100", "10", "6"]);
+  const doc = experienceDocument(role);
+  assert.equal(doc.id, "experience-clemson-volunteer-researcher");
+  assert.deepEqual(doc.sections, researchKnowledgeSections());
+  assert.deepEqual(PORTFOLIO_DOCUMENTS.find(item=>item.id==="experience")?.sections.filter(section=>/AI Researcher|Silicon Society|SilicoSocBench|Proposed System Architecture|Research technologies|Research status|vLLM and LiteLLM|Research reproducibility|Human participant substitution|Could LLM societies|Current development versus proposed/i.test(section.heading)), doc.sections);
+});
+
+for (const fixture of development.filter(row=>row.id.startsWith("dev-research-"))) {
+  test(`Clemson research retrieval: ${fixture.id}`, async () => {
+    const liveCorpus = buildChunksFromDocuments([experienceDocument(RESEARCH_EXPERIENCE)]);
+    for (const corpus of [undefined, liveCorpus]) {
+      const result = await retrievePortfolioContext(fixture.question, { mode:"local", topK:3, corpus });
+      assert.equal(legacyHit({question:fixture.question,expectedRoutes:fixture.expectedRoutes,expectedTerms:fixture.expectedTerms},result.chunks),true,
+        `${corpus ? "ingestion" : "bundled"}: ${fixture.id}: ${result.chunks.map(item=>item.section).join(" | ")}`);
+    }
+  });
+}

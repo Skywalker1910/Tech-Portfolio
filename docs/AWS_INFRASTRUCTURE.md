@@ -39,6 +39,7 @@ flowchart TB
 | `portfolio-contacts` | Stores visitor-submitted contact messages | `DYNAMODB_CONTACTS_TABLE` |
 | `portfolio-content` | Stores live content, RAG settings/status, and analytics | `DYNAMODB_PORTFOLIO_TABLE` |
 | S3 Vectors bucket | Owns the vector index namespace | `RAG_VECTOR_BUCKET` |
+| Private S3 resume bucket | Stores the replaceable resume PDF; public access remains through the application API | `RESUME_BUCKET`, optional `RESUME_OBJECT_KEY` |
 | `portfolio-knowledge` index | Stores embedded portfolio chunks and metadata | `RAG_VECTOR_INDEX` |
 | CloudFront-managed edge layer | Delivers Amplify content and supplies IP-derived country/region headers when available | Managed by Amplify |
 
@@ -110,6 +111,8 @@ arn:aws:s3vectors:REGION:ACCOUNT_ID:bucket/BUCKET_NAME/index/INDEX_NAME
 ```
 
 The runtime statement is scoped to that index rather than all vector buckets in the account.
+
+The resume feature uses a private general-purpose S3 bucket with default encryption enabled. Set `RESUME_BUCKET` in Amplify to enable admin uploads; `RESUME_OBJECT_KEY` optionally selects the object (default `portfolio/resume.pdf`). The Amplify SSR compute role needs only `s3:GetObject`, `s3:HeadObject`, and `s3:PutObject` on that object ARN. Keep S3 Block Public Access enabled; the app's `/api/resume` route serves the file. The upload route stores the PDF with SSE-S3 and `no-cache` metadata so replacements become visible through the stable URL.
 
 ## DynamoDB configuration
 
