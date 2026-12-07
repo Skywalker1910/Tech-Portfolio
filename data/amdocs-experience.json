@@ -10,96 +10,213 @@
   "period": "Oct 2021 – Dec 2022",
   "displayPeriod": "October 2021 – December 2022",
   "type": "Software Engineering & QA",
-  "summary": "Worked on enterprise telecommunications systems supporting AT&T, spanning ML-driven credit decisioning, Business Support Systems (BSS), Operations Support Systems (OSS), backend validation, cross-system integration, and application reliability.",
+  "summary": "Contributed to enterprise telecommunications systems supporting AT&T, focusing on ML-driven credit decisioning validation, test automation, enterprise system integration, data integrity, and production reliability across Business Support Systems (BSS) and Operations Support Systems (OSS).",
   "competencies": [
-    { "icon": "BrainCircuit", "heading": "ML System Validation", "description": "Validated ML-driven credit decisioning, model outputs, eligibility thresholds, boundary conditions, input scenarios, and downstream order acceptance or rejection." },
-    { "icon": "Network", "heading": "Enterprise System Integration", "description": "Validated interconnected OSS/BSS systems spanning CRM, order management, product catalogues, inventory, billing, service provisioning, network provisioning, and activation." },
-    { "icon": "Database", "heading": "Backend & API Validation", "description": "Validated REST APIs, JSON payloads, SQL transactions, Oracle and MySQL database records, and cross-system data integrity." },
-    { "icon": "Activity", "heading": "Observability & Debugging", "description": "Investigated application failures through Splunk log analysis, API tracing, SQL debugging, root cause analysis, and cross-system defect isolation." },
-    { "icon": "ShieldCheck", "heading": "Software Quality Engineering", "description": "Designed and executed functional, regression, integration, UI, API, and end-to-end test scenarios across enterprise applications." },
-    { "icon": "Users", "heading": "Engineering Collaboration", "description": "Collaborated with defect triage and distributed Agile engineering teams, documented defects in Jira, and coordinated investigation, resolution, and release validation." }
+    {
+      "icon": "BrainCircuit",
+      "heading": "ML System Validation",
+      "description": "Risk-based validation of ML-driven credit decisioning across credit personas, eligibility thresholds, policy overrides, decision boundaries, and downstream business workflows."
+    },
+    {
+      "icon": "Network",
+      "heading": "Enterprise System Integration",
+      "description": "End-to-end validation of interconnected OSS/BSS systems spanning CRM, order management, product catalogues, inventory, billing, network provisioning, and service activation."
+    },
+    {
+      "icon": "Database",
+      "heading": "Backend & API Validation",
+      "description": "Validated REST APIs, JSON payloads, backend transactions, and cross-system data flows using Postman, SQL, Oracle, and MySQL, ensuring transactional accuracy and data integrity."
+    },
+    {
+      "icon": "Activity",
+      "heading": "Observability & Debugging",
+      "description": "Investigated application failures through Splunk log analysis, API tracing, SQL debugging, root cause analysis, and cross-system defect isolation."
+    },
+    {
+      "icon": "ShieldCheck",
+      "heading": "Test Automation & Quality Engineering",
+      "description": "Automated end-to-end regression workflows using Selenium and Amdocs' Ginger framework, reducing regression testing turnaround from 7–10 working days to 1–2 days."
+    },
+    {
+      "icon": "Users",
+      "heading": "Engineering Collaboration",
+      "description": "Collaborated with distributed Agile engineering teams across India and the United States, supporting defect triage, root cause investigation, release validation, and production readiness."
+    }
   ],
   "bullets": [
-    "Validated ML-driven customer credit decisioning, including model outputs, eligibility thresholds, boundary conditions, and downstream order decisions.",
-    "Performed end-to-end integration testing across enterprise OSS/BSS systems, spanning CRM, billing, order management, provisioning, and activation.",
-    "Validated REST APIs and backend transactions using Postman, SQL, Oracle, and MySQL.",
-    "Investigated complex workflow failures using Splunk log analysis, API tracing, SQL debugging, and cross-system defect triage."
+    "Designed and executed 150+ risk-based test cases across 40+ end-to-end scenarios for AT&T's ML-driven credit decisioning system, contributing to a production release with zero critical or high-severity defects.",
+    "Automated 40+ E2E regression scripts using Selenium and Amdocs' Ginger framework, reducing regression testing turnaround by ~80%, from 7–10 working days to 1–2 days.",
+    "Identified and triaged 300+ defects through Splunk log analysis, API tracing, and SQL debugging, strengthening production reliability across 7 major releases.",
+    "Validated cross-system data flows, business workflows, and backend transactions across AT&T's OSS/BSS systems using SQL (Oracle/MySQL), REST APIs, and Postman, ensuring data accuracy and integrity."
   ],
-  "timelineTags": ["ML Model Validation", "OSS/BSS", "REST APIs", "SQL", "Splunk", "System Integration"],
+  "timelineTags": [
+    "ML Model Validation",
+    "Test Automation",
+    "Selenium",
+    "OSS/BSS",
+    "REST APIs",
+    "SQL",
+    "Splunk"
+  ],
   "tagHeading": "Technologies",
-  "tags": ["SQL", "Oracle", "MySQL", "REST APIs", "JSON", "Postman", "Selenium", "Splunk", "Jira", "OSS/BSS", "ML Model Validation", "Agile"],
+  "tags": [
+    "SQL",
+    "Oracle",
+    "MySQL",
+    "REST APIs",
+    "SOAP APIs",
+    "JSON",
+    "Postman",
+    "Selenium",
+    "Ginger Automation Framework",
+    "Splunk",
+    "Jira",
+    "OSS/BSS",
+    "ML Model Validation",
+    "Test Automation",
+    "Regression Testing",
+    "Integration Testing",
+    "Microservices",
+    "Root Cause Analysis",
+    "Agile"
+  ],
   "detailSections": [
+    {
+      "heading": "Key Accomplishments",
+      "bullets": [
+        "Designed and executed 150+ risk-based test cases integrated with 40+ end-to-end scenarios for AT&T's ML-driven credit decisioning system, covering eligibility thresholds, credit personas, policy overrides, and downstream workflows, contributing to a production release with zero critical or high-severity defects.",
+        "Automated 40+ E2E regression scripts using Selenium and Amdocs' Ginger framework, reducing regression testing turnaround by ~80%, from 7–10 working days to 1–2 days.",
+        "Identified and triaged 300+ defects, including critical billing, credit decisioning, and service provisioning failures, through Splunk log analysis, API tracing, and SQL debugging, strengthening production reliability across 7 major releases.",
+        "Validated cross-system data flows, business workflows, and backend transactions across AT&T's OSS/BSS systems using SQL (Oracle/MySQL), REST APIs, and Postman, ensuring data accuracy, consistency, and integrity."
+      ]
+    },
     {
       "heading": "Machine Learning Model and Credit Decisioning Validation",
       "bullets": [
-        "Validated ML-based customer credit eligibility and decisioning systems integrated into AT&T's customer acquisition and order management workflows.",
-        "Evaluated model-generated eligibility outputs against expected business decisions across different customer profiles and input scenarios.",
-        "Designed validation scenarios covering credit eligibility thresholds, decision boundaries, invalid inputs, missing inputs, and edge cases.",
-        "Verified downstream order acceptance and rejection based on model-generated eligibility decisions.",
-        "Investigated discrepancies between expected and actual credit decisions through API responses, application logs, and backend database validation.",
-        "Validated the integration of ML-driven credit decisioning with CRM and downstream order management systems."
+        "Validated ML-driven customer credit eligibility and decisioning systems integrated into customer acquisition and order management workflows.",
+        "Designed 150+ risk-based test cases integrated with 40+ end-to-end scenarios.",
+        "Developed test coverage by combining credit personas, application channels, decision outcomes, and business rules.",
+        "Prioritized high-risk scenarios while eliminating redundant test combinations.",
+        "Evaluated model-generated eligibility decisions against expected business outcomes.",
+        "Validated credit thresholds, policy overrides, decision boundaries, missing inputs, invalid inputs, and fallback mechanisms.",
+        "Verified downstream order acceptance, rejection, financing eligibility, deposit requirements, and billing implications.",
+        "Investigated discrepancies in input handling and credit decisions through API responses, application logs, and backend database validation.",
+        "Contributed to a production release with zero critical or high-severity defects in the ML credit decisioning system."
       ]
     },
     {
       "heading": "Business Support Systems (BSS)",
       "bullets": [
         "Validated enterprise CRM and customer account management systems.",
-        "Tested customer-facing workflows across online retail platforms and in-store CRM applications.",
-        "Validated order creation, order modifications, and order management workflows.",
+        "Tested customer-facing workflows across online retail, in-store retail, and customer care applications.",
+        "Validated customer acquisition, order creation, order modifications, plan changes, feature changes, and add-a-line workflows.",
         "Tested product catalogues, product configurations, SKU mappings, and inventory management systems.",
-        "Validated billing systems and associated business workflows.",
-        "Verified data consistency and functional integration between interconnected BSS components."
+        "Validated billing workflows, recurring charges, proration, credits, and service-related billing transactions.",
+        "Verified transactional accuracy and data consistency across interconnected BSS components.",
+        "Identified critical billing and integration defects that could result in incorrect customer charges or revenue leakage."
       ]
     },
     {
       "heading": "Operations Support Systems (OSS)",
       "bullets": [
-        "Validated telecommunications service provisioning workflows.",
-        "Tested network provisioning and service activation processes.",
-        "Performed integration testing across BSS and OSS components.",
-        "Investigated failures occurring during downstream service fulfillment and activation workflows.",
-        "Validated end-to-end customer order lifecycles, spanning customer acquisition, credit eligibility, order management, provisioning, activation, and billing."
+        "Validated telecommunications service provisioning, network provisioning, and service activation workflows.",
+        "Performed integration testing across interconnected BSS and OSS components.",
+        "Tested number portability and downstream service fulfillment workflows.",
+        "Investigated integration failures and race conditions affecting order completion and service activation.",
+        "Validated end-to-end customer order lifecycles spanning customer acquisition, credit eligibility, order management, provisioning, activation, and billing.",
+        "Helped mitigate the risk of customer-facing service failures through early defect identification."
       ]
     },
     {
-      "heading": "REST API and Backend Validation",
+      "heading": "REST API and Backend Data Validation",
       "bullets": [
-        "Used Postman to validate REST APIs, JSON request and response payloads, and expected service behavior.",
+        "Validated REST APIs, JSON request and response payloads, and expected service behavior using Postman.",
         "Executed SQL queries against Oracle and MySQL databases.",
-        "Verified backend database inserts, updates, transactions, customer records, and order records.",
-        "Validated product and SKU mappings and cross-system data consistency.",
+        "Verified database inserts, updates, transactions, customer records, order records, and billing transactions.",
+        "Validated product configurations, SKU mappings, and cross-system data consistency.",
         "Correlated frontend application behavior with API responses and backend database records.",
-        "Investigated integration defects through API request/response analysis and SQL debugging."
+        "Investigated failed transactions, data inconsistencies, and integration defects through API tracing and SQL debugging."
+      ]
+    },
+    {
+      "heading": "Test Automation and Regression Engineering",
+      "bullets": [
+        "Automated 40+ end-to-end regression scripts using Selenium and Amdocs' proprietary Ginger automation framework.",
+        "Automated customer acquisition, customer management, plan changes, feature changes, and add-a-line workflows.",
+        "Supported automated testing across web, retail, and customer care applications.",
+        "Helped develop a suite of 8 automated daily smoke tests to validate test environment readiness.",
+        "Supported overnight automated regression execution, typically taking approximately 8–10 hours.",
+        "Investigated failed and flaky automation scripts and supported regression reruns and result validation.",
+        "Reduced overall regression testing turnaround from 7–10 working days to 1–2 days, representing an approximate 80% reduction.",
+        "Helped redirect testing resources toward new feature validation and high-risk business scenarios."
       ]
     },
     {
       "heading": "Application Observability and Root Cause Analysis",
       "bullets": [
-        "Worked alongside defect triage teams to investigate failing workflows, test scenarios, and integration failures.",
-        "Used Splunk to analyze application logs, error messages, and failure patterns.",
-        "Investigated API requests, responses, and database records to identify potential sources of application failures.",
-        "Participated in root cause analysis and cross-system defect isolation.",
-        "Identified and documented reproducible defects in Jira with relevant technical evidence.",
-        "Coordinated with appropriate engineering teams to support timely defect resolution.",
-        "Supported validation of defect fixes and affected workflows."
+        "Identified, documented, and triaged 300+ software defects across interconnected enterprise applications and services.",
+        "Used Splunk to analyze application logs, error messages, transaction failures, and cross-system failure patterns.",
+        "Investigated API requests, responses, and backend database records to isolate application failures.",
+        "Performed root cause investigation and cross-system defect isolation.",
+        "Documented reproducible defects in Jira with relevant logs, API traces, SQL evidence, and reproduction steps.",
+        "Coordinated with distributed engineering teams to support defect resolution and validation.",
+        "Investigated critical defects involving credit decisioning, billing discrepancies, and service provisioning failures."
+      ]
+    },
+    {
+      "heading": "Business Impact and Risk Mitigation",
+      "bullets": [
+        "Identified ML input handling defects that could lead to incorrect financing eligibility decisions and unnecessary customer deposits.",
+        "Investigated number portability race conditions that could mark customer orders complete before service activation.",
+        "Identified duplicate billing credits associated with plan changes.",
+        "Identified inconsistencies between service activation and billing that could result in unbilled services and inaccurate revenue reporting.",
+        "Helped mitigate risks associated with revenue leakage, incorrect customer charges, failed transactions, and service activation failures.",
+        "Improved regression testing efficiency, allowing greater focus on new feature validation.",
+        "Supported production readiness and release reliability across 7 major releases."
       ]
     },
     {
       "heading": "Software Testing and Release Validation",
       "bullets": [
-        "Designed test cases and validation strategies based on product requirements, functional specifications, and stakeholder input.",
-        "Conducted functional, regression, integration, UI, API, and end-to-end testing.",
-        "Used Selenium to support UI workflow validation.",
-        "Used Postman to perform REST API testing.",
-        "Validated defect fixes and performed regression testing across interconnected systems.",
-        "Collaborated with distributed Agile engineering teams across India and the United States to support software release quality."
+        "Designed risk-based validation strategies based on product requirements, functional specifications, and stakeholder input.",
+        "Conducted functional, regression, integration, UI, API, backend, and end-to-end testing.",
+        "Supported production readiness and release validation across 7 major releases.",
+        "Validated defect fixes and performed targeted regression testing across affected systems.",
+        "Collaborated with distributed Agile engineering teams across India and the United States.",
+        "Contributed to improved software quality, engineering productivity, and production release readiness."
       ]
     }
   ],
-  "scopeNote": "His responsibilities involved validating model outputs, eligibility decisions, input scenarios, and downstream integrations, rather than developing or training the credit decisioning model.",
+  "scopeNote": "Responsibilities focused on production validation and evaluation of ML-driven credit decisioning systems, including model outputs, input feature handling, eligibility thresholds, business rules, and downstream integrations, rather than model development or training.",
   "logo": "/amdocs-logo.png",
   "accent": "teal",
   "showOnTimeline": true,
   "published": true,
-  "sortOrder": 2
+  "sortOrder": 2,
+  "metrics": [
+    {
+      "value": "150+",
+      "label": "ML validation test cases"
+    },
+    {
+      "value": "40+",
+      "label": "Automated regression scripts"
+    },
+    {
+      "value": "~80%",
+      "label": "Regression turnaround reduction"
+    },
+    {
+      "value": "300+",
+      "label": "Defects identified & triaged"
+    },
+    {
+      "value": "7",
+      "label": "Major releases supported"
+    },
+    {
+      "value": "0",
+      "label": "Critical/high production defects in ML credit decisioning release"
+    }
+  ]
 }

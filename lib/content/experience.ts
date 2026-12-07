@@ -15,8 +15,8 @@ export function withVerifiedExperience(item: ExperienceContent): ExperienceConte
 export function teachingKnowledgeSections() {
   const role = TEACHING_EXPERIENCE;
   return [
-    { heading:"Graduate Assistant – Applied Data Science — Clemson University", content:`Aditya worked as a ${role.title} at ${role.organization}, ${role.subdepartment}, from ${role.displayPeriod}, in ${role.location}. ${role.summary} He developed 28 Jupyter notebooks across 14 modules and supported 70+ students. His labs covered supervised learning, unsupervised learning, and model evaluation. He built automated grading pipelines using nbgrader. Technologies: ${role.tags.join(", ")}.` },
+    { heading:"Graduate Assistant – Applied Data Science — Clemson University", content:`Aditya worked as a ${role.title} at ${role.organization}, ${role.subdepartment}, from ${role.displayPeriod}, in ${role.location}. ${role.summary} He developed 28 Jupyter notebooks across 14 modules and supported approximately 60–70 students per semester across three semesters. His labs covered supervised learning, unsupervised learning, and model evaluation. He built automated grading pipelines using nbgrader. Technologies: ${role.tags.join(", ")}.` },
     ...(role.detailSections ?? []).map(section => ({ heading:`Applied Data Science assistant — ${section.heading}${section.heading === "Automated Testing & Evaluation" ? " — Notebook Assessment and Visualization Validation" : ""}`,
-      content:`As an Applied Data Science assistant at Clemson University, Aditya contributed the following. ${section.bullets.join(" ")}` })),
+      content:`As an Applied Data Science assistant at Clemson University, Aditya supported approximately 60–70 students per semester. ${section.bullets.join(" ")}` })),
   ];
 }

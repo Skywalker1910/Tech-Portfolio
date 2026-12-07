@@ -192,7 +192,7 @@ function TimelineItem({ item, index }: { item: (typeof timelineItems)[0]; index:
               alt={item.org}
               width={item.logo.size ?? 160}
               height={item.logo.size ?? 160}
-              className={`rounded opacity-100 hover:scale-105 transition-all duration-200 object-contain${isAmdocsRole ? " bg-white p-2" : ""}${item.logo.darkOnly ? " dypcet-logo" : ""}`}
+              className={`rounded opacity-100 hover:scale-105 transition-all duration-200 object-contain${item.logo.darkOnly ? " dypcet-logo" : ""}`}
               style={item.logo.filter ? { filter: item.logo.filter } : undefined}
               title={item.org}
             />
@@ -278,7 +278,7 @@ function TimelineItem({ item, index }: { item: (typeof timelineItems)[0]; index:
                 alt={item.org}
                 width={isClemsonDegree ? 96 : 160}
                 height={isClemsonDegree ? 96 : 64}
-                className={`${isClemsonDegree ? "h-24 w-24" : "h-16 w-40"} justify-self-end object-contain object-right${isAmdocsRole ? " rounded-lg bg-white p-2" : ""}`}
+                className={`${isClemsonDegree ? "h-24 w-24" : "h-16 w-40"} justify-self-end object-contain object-right`}
                 style={imageLogo.filter ? { filter: imageLogo.filter } : undefined}
               />
             </div>
