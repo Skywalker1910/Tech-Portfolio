@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ADMIN_SESSION_COOKIE, adminCookieOptions, createAdminSessionToken, isValidAdminKey, isValidAdminRequest } from "@/lib/adminAuth";
 import { approvedDevice, revokeAdminSession } from "@/lib/adminAuth";
-import { reserveRequest } from "@/lib/request-quota";
+import { checkLoginAttempt } from "@/lib/admin-login-limit";
 import { readBoundedBody } from "@/lib/bounded-request";
 
 export const dynamic = "force-dynamic";
@@ -14,13 +14,10 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const device = approvedDevice(req.headers);
   if (!device) return NextResponse.json({error:"Device unavailable."},{status:403});
-  const denied = await reserveRequest("login:"+device, 5, 900);
-  if (denied) return denied;
   let key = "";
   try { key = JSON.parse((await readBoundedBody(req,4096)).toString()).key; } catch {}
-  if (!isValidAdminKey(key)) {
-    return NextResponse.json({ error:"Invalid admin key." }, { status:401 });
-  }
+  const denied = await checkLoginAttempt(device, req.headers.get("x-admin-client-ip") ?? "", isValidAdminKey(key));
+  if (denied) return denied;
   const response = NextResponse.json({ authenticated:true });
   response.cookies.set(ADMIN_SESSION_COOKIE, await createAdminSessionToken(device), adminCookieOptions);
   return response;
