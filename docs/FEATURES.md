@@ -46,7 +46,7 @@ This document is the source-of-truth inventory for the portfolio’s shipped app
 
 - Private `/admin` interface with portfolio-consistent light and dark styling.
 - Revocable one-hour sessions tied to each approved device certificate.
-- A shared DynamoDB limit of five login attempts per device per 15-minute window.
+- A shared DynamoDB limit of three failed login attempts followed by a 24-hour device and IP lockout.
 - Dashboard sections for:
   - Contact messages: search, filtering, read state, sender classification, deletion, and consent-aware links to enhanced visitor journeys.
   - Projects: create, edit, order, publish, draft, and delete.
