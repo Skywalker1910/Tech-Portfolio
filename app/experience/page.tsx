@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
-import { Briefcase, ChevronRight,  GraduationCap, Code2, Bot, Users, BookOpen, FlaskConical, Activity, BrainCircuit, Network, Database, Workflow, FileJson, ListChecks, X, Maximize2, Server, ChartNoAxesCombined, GitBranch } from "lucide-react";
+import { Briefcase, ChevronRight, ArrowRight, GraduationCap, Code2, Bot, Users, BookOpen, FlaskConical, Activity, BrainCircuit, Network, Database, Workflow, FileJson, ListChecks, X, Maximize2, Server, ChartNoAxesCombined, GitBranch } from "lucide-react";
 import { SiPython, SiJupyter, SiScikitlearn, SiPandas, SiNumpy, SiPostman, SiSelenium, SiDocker, SiLinux, SiGithub } from "react-icons/si";
 import { useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -176,7 +176,7 @@ function ExperienceDetails({ role, onClose }: { role: Role; onClose: () => void 
         </div>
         <div data-experience-scroll tabIndex={0} aria-label={`${role.org} detailed responsibilities`} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)]" style={{ scrollbarGutter: "stable" }}>
           <div className="mb-5 flex flex-wrap items-center gap-4">
-            <Image src={role.logo} alt={role.org} width={135} height={45} className="h-auto w-36 shrink-0 rounded-lg bg-white p-2" />
+            <Image src={role.logo} alt={role.org} width={150} height={48} className="h-auto w-36 shrink-0 object-contain" />
             <div className="min-w-0">
               <h2 id="expanded-experience-title" className="text-lg font-bold leading-tight text-[var(--text)]">{role.title}</h2>
               <p className="text-sm font-semibold text-[var(--muted)]">{role.org}</p>
@@ -258,9 +258,10 @@ export default function Experience() {
     <div className="container-max py-10 md:py-14">
       <div className="mx-auto max-w-[1024px]">
         <header>
+          <p className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--muted)]"><Briefcase aria-hidden="true" size={14} />Career &amp; Experience</p>
           <h1 className="text-3xl font-bold text-[var(--text)] md:text-5xl">Professional Experience</h1>
           <p className="mt-3 text-sm text-[var(--muted)]">From enterprise software systems to applied machine learning and advanced AI research.</p>
-          <ol aria-label="Career progression" className="my-6 grid grid-cols-3 gap-2 border-b border-[var(--border)] pb-5">
+          <ol aria-label="Career progression" className="my-6 grid grid-cols-3 gap-2">
             {[{ label: "Software Engineering", Icon: Code2 }, { label: "Applied Machine Learning and Data Science", Icon: ChartNoAxesCombined }, { label: "AI Engineering", Icon: BrainCircuit }].map(({ label, Icon }, index) => (
               <li key={label} className="relative flex flex-col items-center justify-center gap-2 rounded-lg bg-[var(--tag-bg)] px-2 py-3 text-center text-xs font-semibold">
                 <Icon aria-hidden="true" size={18} className="text-[var(--hero-accent)]" />{label}
@@ -269,14 +270,20 @@ export default function Experience() {
             ))}
           </ol>
         </header>
-        <ol className="relative ml-2 space-y-5 border-l border-[var(--border)] pl-5 sm:pl-7">
+        <ol className="relative ml-2 space-y-8 border-l border-[var(--border)] pl-5 sm:pl-7">
           {entries.map(({ key, Icon, content }) => (
             <li key={key} className="relative">
-              <Icon aria-hidden="true" size={20} className={`absolute -left-[31px] top-3 bg-[var(--bg)] p-0.5 sm:-left-[39px] ${Icon === GraduationCap ? "text-[var(--muted)]" : "text-[var(--hero-accent)]"}`} />
+              <span aria-hidden="true" className="absolute -left-[25px] top-[17px] z-10 size-2.5 rounded-full bg-[var(--hero-accent)] ring-4 ring-[var(--bg)] sm:-left-[33px]" />
+              <Icon aria-hidden="true" size={18} className={`absolute -left-[48px] top-3 sm:-left-[56px] ${Icon === GraduationCap ? "text-[var(--muted)]" : "text-[var(--hero-accent)]"}`} />
               {content}
             </li>
           ))}
         </ol>
+        <div className="mt-7 flex justify-center">
+          <a href="/projects" className="inline-flex min-h-10 items-center gap-2 px-2 py-2 text-sm font-medium text-sky-600 transition-colors hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300">
+            Explore technical projects <ArrowRight aria-hidden="true" size={15} />
+          </a>
+        </div>
       </div>
       {selectedRole && <ExperienceDetails role={selectedRole} onClose={closeDetails} />}
     </div>
@@ -290,11 +297,14 @@ function BulletList({ bullets }: { bullets: string[] }) {
 function Education({ degree, institution, date, location, logo, detail }: {
   degree: string; institution: string; date: string; location: string; logo: string; detail?: string;
 }) {
-  return <article className="py-2">
-    <p className="text-xs text-[var(--muted)]">{date} · Education</p>
-    <h2 className="mt-2 text-base font-semibold">{degree}</h2>
-    <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]"><Image src={logo} alt="" width={36} height={20} className="h-5 w-9 rounded bg-white object-contain" />{institution} · {location}</p>
-    {detail && <p className="mt-1 text-xs text-[var(--muted)]">{detail}</p>}
+  return <article className="flex items-center gap-3 py-2 sm:gap-4">
+    <Image src={logo} alt="" width={logo.includes("clemson") ? 48 : 72} height={logo.includes("clemson") ? 48 : 48} className={`${logo.includes("clemson") ? "h-12 w-12" : "h-12 w-[72px]"} shrink-0 object-contain`} />
+    <div className="min-w-0">
+      <p className="text-xs text-[var(--muted)]">{date} · Education</p>
+      <h2 className="mt-1 text-base font-semibold">{degree}</h2>
+      <p className="mt-0.5 text-xs text-[var(--muted)]">{institution} · {location}</p>
+      {detail && <p className="mt-0.5 text-xs text-[var(--muted)]">{detail}</p>}
+    </div>
   </article>;
 }
 
@@ -302,13 +312,14 @@ function CompactRole({ role, open }: { role: Role; open: () => void }) {
   const featured = highlights[role.id ?? ""];
   const metrics = (role.metrics ?? []).filter(item => featured?.metrics[item.label]).map(item => ({ value: item.value, label: featured.metrics[item.label] }));
   const tags = featured?.tags ?? role.tags.slice(0, 5).map(tag => tag.label);
-  return <article id={role.id} className="scroll-mt-24 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
+  return <article id={role.id} className="relative scroll-mt-24 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
     <header className="flex items-center gap-3">
-      <Image src={role.logo} alt="" width={58} height={44} className="h-11 w-14 shrink-0 rounded-lg bg-white object-contain p-1.5" />
+      <Image src={role.logo} alt="" width={100} height={44} className="h-11 w-24 shrink-0 object-contain" />
       <div className="min-w-0">
-        <h2 className="text-lg font-bold leading-tight">{role.title} {role.statusLabel && <span className="align-middle text-xs font-semibold text-emerald-600 dark:text-emerald-400">{role.statusLabel}</span>}</h2>
+        <h2 className={`text-lg font-bold leading-tight ${role.statusLabel ? "pr-16" : ""}`}>{role.title}</h2>
         <p className="mt-1 text-sm">{role.org}</p><p className="text-xs text-[var(--muted)]">{role.period} · {role.location}</p>
       </div>
+      {role.statusLabel && <span className="absolute right-4 top-4 rounded-full bg-emerald-500/10 px-2 py-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 sm:right-5 sm:top-5">{role.statusLabel}</span>}
     </header>
     <p className="my-2 text-[13px] leading-snug">{featured?.summary ?? role.summary}</p>
     <RoleMetrics compact role={{ ...role, metrics }} />

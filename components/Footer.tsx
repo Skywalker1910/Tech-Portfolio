@@ -1,6 +1,4 @@
 import AnalyticsPreferencesButton from "./AnalyticsPreferencesButton";
-import Link from "next/link";
-import { ArcadeIcon } from "./ArcadeIcons";
 
 export default function Footer() {
   return (
@@ -55,7 +53,6 @@ export default function Footer() {
               <AnalyticsPreferencesButton />
             </nav>
           </div>
-          <Link href="/games" className="footer-arcade inline-flex shrink-0 items-center gap-2 rounded-full border border-orange-500/40 px-5 py-2.5 text-sm font-semibold text-orange-600 transition-colors hover:bg-orange-500/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500 dark:text-orange-400"><ArcadeIcon className="h-5 w-5"/>Visit the arcade</Link>
         </div>
       </div>
     </footer>

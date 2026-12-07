@@ -7,7 +7,7 @@ export const highlights: Record<string, { summary: string; bullets: string[]; ta
       "Supported 7 major releases through OSS/BSS integration testing, REST API validation, and SQL-based backend verification.",
       "Designed risk-based validation across 40+ end-to-end ML credit decisioning scenarios, contributing to a release with zero critical or high-severity production defects.",
     ],
-    tags: ["ML Model Validation", "Selenium", "SQL", "REST APIs", "Splunk"],
+    tags: ["ML Model Validation", "Test Automation", "Selenium", "OSS/BSS", "REST APIs", "SQL", "Splunk"],
   },
   "clemson-graduate-hourly": {
     summary: "Engineered automated ML evaluation pipelines, developed Python-based machine learning implementations, and maintained reproducible computing environments.",
@@ -17,7 +17,7 @@ export const highlights: Record<string, { summary: string; bullets: string[]; ta
       "Developed ML reference implementations and automated evaluation suites across 14 applied data science modules.",
       "Standardized grading for 60–70 students per semester across three semesters while improving evaluation reliability and optimizing compute-intensive workloads.",
     ],
-    tags: ["Python", "scikit-learn", "nbgrader", "Docker", "Palmetto HPC"],
+    tags: ["Python", "scikit-learn", "nbgrader", "Automated Evaluation", "Docker", "Palmetto HPC"],
   },
   "clemson-volunteer-researcher": {
     summary: "Researching LLM agents for human behavior simulation, behavioral evaluation, and scalable inference systems.",
@@ -27,6 +27,6 @@ export const highlights: Record<string, { summary: string; bullets: string[]; ta
       "Designing LLM evaluation frameworks, behavioral benchmarks, controlled experiments, and statistical comparisons against human baselines.",
       "Implementing self-hosted LLM inference infrastructure using vLLM and LiteLLM, exploring efficient inference and model-agnostic routing.",
     ],
-    tags: ["LLM Agents", "Agentic AI", "LLM Evals", "vLLM", "Python"],
+    tags: ["LLM Agents", "Agentic AI", "LLM Evals", "vLLM", "LiteLLM", "Python"],
   },
 };
