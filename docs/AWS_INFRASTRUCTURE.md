@@ -78,7 +78,9 @@ The portfolio table requires:
     "dynamodb:PutItem",
     "dynamodb:DeleteItem",
     "dynamodb:UpdateItem",
-    "dynamodb:Query"
+    "dynamodb:Query",
+    "dynamodb:TransactGetItems",
+    "dynamodb:TransactWriteItems"
   ],
   "Resource": "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/portfolio-content"
 }

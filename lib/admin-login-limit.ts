@@ -9,9 +9,26 @@ const locked = (seconds: number) => Response.json({ error: "Login locked." }, {
   status: 429, headers: { "Retry-After": String(seconds), "Cache-Control": "no-store" },
 });
 
+function logLimitFailure(error: unknown) {
+  const detail = error && typeof error === "object" ? error as {
+    name?: unknown;
+    Code?: unknown;
+    $metadata?: { httpStatusCode?: unknown; requestId?: unknown };
+  } : {};
+  console.error("[admin-login-limit] DynamoDB request failed", {
+    errorName: typeof detail.name === "string" ? detail.name : "UnknownError",
+    errorCode: typeof detail.Code === "string" ? detail.Code : undefined,
+    httpStatusCode: typeof detail.$metadata?.httpStatusCode === "number" ? detail.$metadata.httpStatusCode : undefined,
+    requestId: typeof detail.$metadata?.requestId === "string" ? detail.$metadata.requestId : undefined,
+  });
+}
+
 // Called only after authenticating the gateway and its device assertion.
 export async function checkLoginAttempt(device: string, address: string, validKey: boolean) {
-  if (!isIP(address)) return unavailable();
+  if (!isIP(address)) {
+    console.error("[admin-login-limit] Trusted gateway did not provide a valid X-Admin-Client-IP header");
+    return unavailable();
+  }
   const ip = isIP(address) === 6 ? new URL(`http://[${address}]`).hostname : address;
   const keys = [`device#${device}`, `ip#${createHash("sha256").update(ip).digest("hex")}`]
     .map(sk => ({ pk: "ADMIN_LOGIN_LIMIT", sk }));
@@ -42,8 +59,12 @@ export async function checkLoginAttempt(device: string, address: string, validKe
       }));
       return block ? locked(day) : Response.json({ error: "Invalid admin key." }, { status: 401 });
     } catch (error) {
-      if (!(error instanceof Error) || !["TransactionCanceledException", "TransactionConflictException"].includes(error.name)) return unavailable();
+      if (!(error instanceof Error) || !["TransactionCanceledException", "TransactionConflictException"].includes(error.name)) {
+        logLimitFailure(error);
+        return unavailable();
+      }
     }
   }
+  console.error("[admin-login-limit] Login limit transaction retries exhausted");
   return unavailable();
 }
