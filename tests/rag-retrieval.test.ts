@@ -207,9 +207,9 @@ test("Clemson assistant content stays consistent across the catalog, fallback an
   assert.equal(verified.sortOrder, 5);
   assert.equal(verified.showOnTimeline, false);
   assert.equal(role.competencies?.length, 6);
-  assert.equal(role.detailSections?.flatMap(section=>section.bullets).length, 21);
-  assert.equal(role.tags.length, 17);
-  assert.deepEqual(role.metrics?.map(metric=>metric.value), ["70+", "14", "16 mo."]);
+  assert.equal(role.detailSections?.flatMap(section=>section.bullets).length, 66);
+  assert.equal(role.tags.length, 23);
+  assert.deepEqual(role.metrics?.map(metric=>metric.value), ["~95%", "28", "60–70", "45+", "14", "3"]);
   const doc = experienceDocument(role);
   assert.equal(doc.id, "experience-clemson-graduate-hourly");
   assert.equal(doc.route, "/experience");
