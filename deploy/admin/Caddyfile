@@ -17,6 +17,7 @@
 		reverse_proxy https://{$PORTFOLIO_HOST} {
 			header_up Host {$PORTFOLIO_HOST}
 			header_up X-Admin-Gateway {$ADMIN_GATEWAY_SECRET}
+			header_up X-Admin-Client-IP {remote_host}
 			header_up X-Admin-Device {tls_client_fingerprint}
 			header_down Cache-Control "private, no-store"
 		}

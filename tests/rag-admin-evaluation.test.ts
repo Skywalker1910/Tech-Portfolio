@@ -7,7 +7,7 @@ import { evaluationClaimCommand } from "../lib/rag/evaluation-store";
 import { POST, GET } from "../app/api/admin/rag/evaluation/route";
 import { docClient } from "../lib/dynamodb";
 import * as sessions from "../app/api/admin/session/route";
-import { GetCommand, PutCommand, DeleteCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
+import { GetCommand, PutCommand, DeleteCommand, TransactGetCommand, TransactWriteCommand } from "@aws-sdk/lib-dynamodb";
 import { buildPortfolioChunks } from "../lib/rag/knowledge";
 import { EVALUATION_PRICING } from "../lib/rag/evaluation-pricing";
 
@@ -20,24 +20,27 @@ test("login throttles approved devices, binds sessions, and revokes on logout",a
   const originals=Object.fromEntries(Object.keys(config).map(key=>[key,process.env[key]]));
   Object.assign(process.env,config);
   t.after(()=>{for(const [key,value] of Object.entries(originals)){if(value===undefined)delete process.env[key];else process.env[key]=value;}});
-  let attempts=0;
+  const limits = new Map<string, Record<string, unknown>>();
   let stored:Record<string,unknown>|undefined;
   t.mock.method(docClient,"send",async(command:unknown)=>{
-    if(command instanceof UpdateCommand) {
-      assert.equal(command.input.ExpressionAttributeValues?.[":limit"],5);
-      assert.ok(command.input.ConditionExpression?.includes("#used < :limit"));
-      if(++attempts>5)throw Object.assign(new Error(),{name:"ConditionalCheckFailedException"});
+    if (command instanceof TransactGetCommand) {
+      return { Responses: command.input.TransactItems!.map(item => ({ Item: limits.get(item.Get!.Key!.sk) })) };
+    } else if (command instanceof TransactWriteCommand) {
+      for (const operation of command.input.TransactItems!) {
+        const record = operation.Put!.Item!;
+        limits.set(record.sk, record);
+      }
     } else if(command instanceof PutCommand) stored=command.input.Item;
     else if(command instanceof GetCommand)return {Item:stored};
     else if(command instanceof DeleteCommand)stored=undefined;
     else assert.fail("Unexpected storage call");
     return {};
   });
-  const request=(key:string,id=device,cookie="")=>new NextRequest("https://admin.example/admin",{
-    method:"POST",headers:{"x-admin-device":id,"x-admin-gateway":gateway,cookie},body:JSON.stringify({key})
+  const request=(key:string,id=device,cookie="",ip="192.0.2.1")=>new NextRequest("https://admin.example/admin",{
+    method:"POST",headers:{"x-admin-device":id,"x-admin-client-ip":ip,"x-admin-gateway":gateway,cookie},body:JSON.stringify({key})
   });
   assert.equal((await sessions.POST(request(config.ADMIN_KEY,"unapproved"))).status,403);
-  assert.equal(attempts,0);
+  assert.equal(limits.size,0);
   const success=await sessions.POST(request(config.ADMIN_KEY));
   assert.equal(success.status,200);
   const cookie=success.headers.get("set-cookie")!.split(";")[0];
@@ -45,8 +48,12 @@ test("login throttles approved devices, binds sessions, and revokes on logout",a
   assert.equal((await sessions.GET(request("",device,cookie))).status,200);
   await sessions.DELETE(request("",device,cookie));
   assert.equal((await sessions.GET(request("",device,cookie))).status,401);
-  for(let i=1;i<5;i++)assert.equal((await sessions.POST(request("é".repeat(13)))).status,401);
-  assert.equal((await sessions.POST(request(config.ADMIN_KEY))).status,429);
+  for(let i=1;i<3;i++)assert.equal((await sessions.POST(request("é".repeat(13)))).status,401);
+  const lock = await sessions.POST(request("wrong"));
+  assert.equal(lock.status,429);
+  assert.equal(lock.headers.get("retry-after"),"86400");
+  assert.equal((await sessions.POST(request(config.ADMIN_KEY,other))).status,429);
+  assert.equal((await sessions.POST(request(config.ADMIN_KEY,device,"","192.0.2.2"))).status,429);
 });
 
 test("admin endpoints require device and session, reject unapproved/cross-origin paid runs",async(t)=>{
