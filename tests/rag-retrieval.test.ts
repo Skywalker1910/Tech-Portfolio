@@ -161,7 +161,7 @@ test("Amdocs source preserves identity, restores legacy content and leaves other
   assert.equal(verified.title, "Software Test Engineer");
   assert.equal(verified.published, false);
   assert.equal(verified.sortOrder, 9);
-  assert.equal(verified.timelineTags?.length, 6);
+  assert.equal(verified.timelineTags?.length, 7);
   assert.equal(verified.bullets.length, 4);
   for (const other of DEFAULT_EXPERIENCE.filter(role => role.id !== verified.id)) assert.equal(withVerifiedAmdocs(other), other);
   assert.deepEqual(PORTFOLIO_DOCUMENTS.find(doc => doc.id === "experience")?.sections.filter(section => section.heading.includes("Amdocs")), amdocsKnowledgeSections());
@@ -176,7 +176,7 @@ test("Amdocs ingestion preserves document metadata and distinct responsibility s
   assert.ok(doc.sections.some(section => section.heading.includes("Business Support Systems (BSS)")));
   assert.ok(doc.sections.some(section => section.heading.includes("Operations Support Systems (OSS)")));
   const ml = doc.sections.find(section => section.heading.includes("Machine Learning Model"))!;
-  assert.ok(ml.content.includes("rather than developing or training"));
+  assert.ok(ml.content.includes("rather than model development or training"));
   const chunks = buildChunksFromDocuments([doc]);
   assert.equal(new Set(chunks.map(chunk => chunk.id)).size, chunks.length);
   assert.ok(chunks.every(chunk => chunk.documentId === doc.id && chunk.href === doc.route));

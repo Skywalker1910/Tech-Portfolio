@@ -55,7 +55,7 @@ function roleFromContent(content: ExperienceContent): Role {
 function RoleMetrics({ role }: { role: Role }) {
   if (!role.metrics?.length) return null;
   return (
-    <dl data-experience-metrics className="mb-5 grid grid-cols-3 gap-3">
+    <dl data-experience-metrics className={`mb-5 grid gap-3 ${role.metrics.length > 3 ? "grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3" : "grid-cols-3"}`}>
       {role.metrics.map(metric => (
         <div key={metric.label} className="flex min-w-0 flex-col gap-2">
           <dt className="order-2 text-[11px] leading-relaxed text-[var(--muted)]">{metric.label}</dt>

@@ -48,34 +48,6 @@
         "content": "As an Applied Data Science assistant at Clemson University, Aditya contributed the following. Collaborated with faculty on the development, validation, and maintenance of graduate-level applied data science materials. Conducted technical office hours and code debugging sessions, helping students troubleshoot Python implementations, machine learning algorithms, and data processing workflows."
       },
       {
-        "heading": "Software Test Engineer — Amdocs",
-        "content": "Aditya worked as a Software Test Engineer at Amdocs, supporting AT&T, in Pune, India, from October 2021 – December 2022. Worked on enterprise telecommunications systems supporting AT&T, spanning ML-driven credit decisioning, Business Support Systems (BSS), Operations Support Systems (OSS), backend validation, cross-system integration, and application reliability. Technologies: SQL, Oracle, MySQL, REST APIs, JSON, Postman, Selenium, Splunk, Jira, OSS/BSS, ML Model Validation, Agile. His responsibilities involved validating model outputs, eligibility decisions, input scenarios, and downstream integrations, rather than developing or training the credit decisioning model."
-      },
-      {
-        "heading": "Amdocs — Machine Learning Model and Credit Decisioning Validation",
-        "content": "At Amdocs supporting AT&T, Aditya worked as a Software Test Engineer. Validated ML-based customer credit eligibility and decisioning systems integrated into AT&T's customer acquisition and order management workflows. Evaluated model-generated eligibility outputs against expected business decisions across different customer profiles and input scenarios. Designed validation scenarios covering credit eligibility thresholds, decision boundaries, invalid inputs, missing inputs, and edge cases. Verified downstream order acceptance and rejection based on model-generated eligibility decisions. Investigated discrepancies between expected and actual credit decisions through API responses, application logs, and backend database validation. Validated the integration of ML-driven credit decisioning with CRM and downstream order management systems. His responsibilities involved validating model outputs, eligibility decisions, input scenarios, and downstream integrations, rather than developing or training the credit decisioning model."
-      },
-      {
-        "heading": "Amdocs — Business Support Systems (BSS)",
-        "content": "At Amdocs supporting AT&T, Aditya worked as a Software Test Engineer. Validated enterprise CRM and customer account management systems. Tested customer-facing workflows across online retail platforms and in-store CRM applications. Validated order creation, order modifications, and order management workflows. Tested product catalogues, product configurations, SKU mappings, and inventory management systems. Validated billing systems and associated business workflows. Verified data consistency and functional integration between interconnected BSS components."
-      },
-      {
-        "heading": "Amdocs — Operations Support Systems (OSS)",
-        "content": "At Amdocs supporting AT&T, Aditya worked as a Software Test Engineer. Validated telecommunications service provisioning workflows. Tested network provisioning and service activation processes. Performed integration testing across BSS and OSS components. Investigated failures occurring during downstream service fulfillment and activation workflows. Validated end-to-end customer order lifecycles, spanning customer acquisition, credit eligibility, order management, provisioning, activation, and billing."
-      },
-      {
-        "heading": "Amdocs — REST API and Backend Validation",
-        "content": "At Amdocs supporting AT&T, Aditya worked as a Software Test Engineer. Used Postman to validate REST APIs, JSON request and response payloads, and expected service behavior. Executed SQL queries against Oracle and MySQL databases. Verified backend database inserts, updates, transactions, customer records, and order records. Validated product and SKU mappings and cross-system data consistency. Correlated frontend application behavior with API responses and backend database records. Investigated integration defects through API request/response analysis and SQL debugging."
-      },
-      {
-        "heading": "Amdocs — Application Observability and Root Cause Analysis",
-        "content": "At Amdocs supporting AT&T, Aditya worked as a Software Test Engineer. Worked alongside defect triage teams to investigate failing workflows, test scenarios, and integration failures. Used Splunk to analyze application logs, error messages, and failure patterns. Investigated API requests, responses, and database records to identify potential sources of application failures. Participated in root cause analysis and cross-system defect isolation. Identified and documented reproducible defects in Jira with relevant technical evidence. Coordinated with appropriate engineering teams to support timely defect resolution. Supported validation of defect fixes and affected workflows."
-      },
-      {
-        "heading": "Amdocs — Software Testing and Release Validation",
-        "content": "At Amdocs supporting AT&T, Aditya worked as a Software Test Engineer. Designed test cases and validation strategies based on product requirements, functional specifications, and stakeholder input. Conducted functional, regression, integration, UI, API, and end-to-end testing. Used Selenium to support UI workflow validation. Used Postman to perform REST API testing. Validated defect fixes and performed regression testing across interconnected systems. Collaborated with distributed Agile engineering teams across India and the United States to support software release quality."
-      },
-      {
         "heading": "AI Researcher – LLM Agents & Evaluation — Clemson University",
         "content": "Aditya's current research role at Clemson University is AI Researcher – LLM Agents & Evaluation in the School of Computing, from April 2026 – Present, based in Clemson, SC / Remote. This is a Volunteer Researcher appointment. Conducting research on LLM-powered agents and their ability to simulate human behavior, focusing on multi-agent architectures, LLM evaluation, controlled experimentation, scalable inference, and reproducible AI systems. Research area: Agentic AI, LLM Engineering & Behavioral Evaluation. Status: ongoing research and development. Technologies and research areas: Python, LLMs, Agentic AI, Multi-Agent Systems, LLM Evals, vLLM, LiteLLM, Asyncio, PostgreSQL, pgvector, VLMs, LLMOps."
       },
@@ -138,6 +110,50 @@
       {
         "heading": "Current development versus proposed components",
         "content": "Silicon Society is ongoing research and framework development. Agent orchestration, evaluation methodology, data design, and reproducibility controls are current development work. The six-layer architecture contains proposed architectural components and capabilities under exploration. The 100-agent capacity and 10 experimental protocols are intended scope, not completed execution; SilicoSocBench is under development without verified scores."
+      },
+      {
+        "heading": "Software Test Engineer — Amdocs",
+        "content": "Aditya worked as a Software Test Engineer at Amdocs, supporting AT&T, in Pune, India, from October 2021 – December 2022. Contributed to enterprise telecommunications systems supporting AT&T, focusing on ML-driven credit decisioning validation, test automation, enterprise system integration, data integrity, and production reliability across Business Support Systems (BSS) and Operations Support Systems (OSS). Technologies: SQL, Oracle, MySQL, REST APIs, SOAP APIs, JSON, Postman, Selenium, Ginger Automation Framework, Splunk, Jira, OSS/BSS, ML Model Validation, Test Automation, Regression Testing, Integration Testing, Microservices, Root Cause Analysis, Agile. Responsibilities focused on production validation and evaluation of ML-driven credit decisioning systems, including model outputs, input feature handling, eligibility thresholds, business rules, and downstream integrations, rather than model development or training."
+      },
+      {
+        "heading": "Amdocs — Enterprise workflows validated for AT&T",
+        "content": "Validated end-to-end customer order lifecycles spanning customer acquisition, credit eligibility, order management, provisioning, activation, and billing."
+      },
+      {
+        "heading": "Amdocs — Key Accomplishments",
+        "content": "At Amdocs supporting AT&T, Aditya worked as a Software Test Engineer. Designed and executed 150+ risk-based test cases integrated with 40+ end-to-end scenarios for AT&T's ML-driven credit decisioning system, covering eligibility thresholds, credit personas, policy overrides, and downstream workflows, contributing to a production release with zero critical or high-severity defects. Automated 40+ E2E regression scripts using Selenium and Amdocs' Ginger framework, reducing regression testing turnaround by ~80%, from 7–10 working days to 1–2 days. Identified and triaged 300+ defects, including critical billing, credit decisioning, and service provisioning failures, through Splunk log analysis, API tracing, and SQL debugging, strengthening production reliability across 7 major releases. Validated cross-system data flows, business workflows, and backend transactions across AT&T's OSS/BSS systems using SQL (Oracle/MySQL), REST APIs, and Postman, ensuring data accuracy, consistency, and integrity."
+      },
+      {
+        "heading": "Amdocs — Machine Learning Model and Credit Decisioning Validation",
+        "content": "At Amdocs supporting AT&T, Aditya worked as a Software Test Engineer. Validated ML-driven customer credit eligibility and decisioning systems integrated into customer acquisition and order management workflows. Designed 150+ risk-based test cases integrated with 40+ end-to-end scenarios. Developed test coverage by combining credit personas, application channels, decision outcomes, and business rules. Prioritized high-risk scenarios while eliminating redundant test combinations. Evaluated model-generated eligibility decisions against expected business outcomes. Validated credit thresholds, policy overrides, decision boundaries, missing inputs, invalid inputs, and fallback mechanisms. Verified downstream order acceptance, rejection, financing eligibility, deposit requirements, and billing implications. Investigated discrepancies in input handling and credit decisions through API responses, application logs, and backend database validation. Contributed to a production release with zero critical or high-severity defects in the ML credit decisioning system. Responsibilities focused on production validation and evaluation of ML-driven credit decisioning systems, including model outputs, input feature handling, eligibility thresholds, business rules, and downstream integrations, rather than model development or training."
+      },
+      {
+        "heading": "Amdocs — Business Support Systems (BSS)",
+        "content": "At Amdocs supporting AT&T, Aditya worked as a Software Test Engineer. Validated enterprise CRM and customer account management systems. Tested customer-facing workflows across online retail, in-store retail, and customer care applications. Validated customer acquisition, order creation, order modifications, plan changes, feature changes, and add-a-line workflows. Tested product catalogues, product configurations, SKU mappings, and inventory management systems. Validated billing workflows, recurring charges, proration, credits, and service-related billing transactions. Verified transactional accuracy and data consistency across interconnected BSS components. Identified critical billing and integration defects that could result in incorrect customer charges or revenue leakage."
+      },
+      {
+        "heading": "Amdocs — Operations Support Systems (OSS)",
+        "content": "At Amdocs supporting AT&T, Aditya worked as a Software Test Engineer. Validated telecommunications service provisioning, network provisioning, and service activation workflows. Performed integration testing across interconnected BSS and OSS components. Tested number portability and downstream service fulfillment workflows. Investigated integration failures and race conditions affecting order completion and service activation. Validated end-to-end customer order lifecycles spanning customer acquisition, credit eligibility, order management, provisioning, activation, and billing. Helped mitigate the risk of customer-facing service failures through early defect identification."
+      },
+      {
+        "heading": "Amdocs — REST API and Backend Data Validation",
+        "content": "At Amdocs supporting AT&T, Aditya worked as a Software Test Engineer. Validated REST APIs, JSON request and response payloads, and expected service behavior using Postman. Executed SQL queries against Oracle and MySQL databases. Verified database inserts, updates, transactions, customer records, order records, and billing transactions. Validated product configurations, SKU mappings, and cross-system data consistency. Correlated frontend application behavior with API responses and backend database records. Investigated failed transactions, data inconsistencies, and integration defects through API tracing and SQL debugging."
+      },
+      {
+        "heading": "Amdocs — Test Automation and Regression Engineering",
+        "content": "At Amdocs supporting AT&T, Aditya worked as a Software Test Engineer. Automated 40+ end-to-end regression scripts using Selenium and Amdocs' proprietary Ginger automation framework. Automated customer acquisition, customer management, plan changes, feature changes, and add-a-line workflows. Supported automated testing across web, retail, and customer care applications. Helped develop a suite of 8 automated daily smoke tests to validate test environment readiness. Supported overnight automated regression execution, typically taking approximately 8–10 hours. Investigated failed and flaky automation scripts and supported regression reruns and result validation. Reduced overall regression testing turnaround from 7–10 working days to 1–2 days, representing an approximate 80% reduction. Helped redirect testing resources toward new feature validation and high-risk business scenarios."
+      },
+      {
+        "heading": "Amdocs — Application Observability and Root Cause Analysis",
+        "content": "At Amdocs supporting AT&T, Aditya worked as a Software Test Engineer. Identified, documented, and triaged 300+ software defects across interconnected enterprise applications and services. Used Splunk to analyze application logs, error messages, transaction failures, and cross-system failure patterns. Investigated API requests, responses, and backend database records to isolate application failures. Performed root cause investigation and cross-system defect isolation. Documented reproducible defects in Jira with relevant logs, API traces, SQL evidence, and reproduction steps. Coordinated with distributed engineering teams to support defect resolution and validation. Investigated critical defects involving credit decisioning, billing discrepancies, and service provisioning failures."
+      },
+      {
+        "heading": "Amdocs — Business Impact and Risk Mitigation",
+        "content": "At Amdocs supporting AT&T, Aditya worked as a Software Test Engineer. Identified ML input handling defects that could lead to incorrect financing eligibility decisions and unnecessary customer deposits. Investigated number portability race conditions that could mark customer orders complete before service activation. Identified duplicate billing credits associated with plan changes. Identified inconsistencies between service activation and billing that could result in unbilled services and inaccurate revenue reporting. Helped mitigate risks associated with revenue leakage, incorrect customer charges, failed transactions, and service activation failures. Improved regression testing efficiency, allowing greater focus on new feature validation. Supported production readiness and release reliability across 7 major releases."
+      },
+      {
+        "heading": "Amdocs — Software Testing and Release Validation",
+        "content": "At Amdocs supporting AT&T, Aditya worked as a Software Test Engineer. Designed risk-based validation strategies based on product requirements, functional specifications, and stakeholder input. Conducted functional, regression, integration, UI, API, backend, and end-to-end testing. Supported production readiness and release validation across 7 major releases. Validated defect fixes and performed targeted regression testing across affected systems. Collaborated with distributed Agile engineering teams across India and the United States. Contributed to improved software quality, engineering productivity, and production release readiness."
       }
     ]
   },

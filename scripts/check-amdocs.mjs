@@ -43,7 +43,12 @@ try{
    if(stage==='after'&&route==='/'){
     const timeline=await evaluate(`(()=>{const h=Array.from(document.querySelectorAll('h3')).find(e=>e.textContent==='Software Test Engineer'&&e.getBoundingClientRect().width>0);const entry=h.closest('.group');return {bullets:entry.querySelectorAll('li').length,text:entry.innerText,href:entry.querySelector('a').getAttribute('href')}})()`);
     assert.equal(timeline.bullets,4);assert.equal(timeline.href,'/experience#amdocs-test-engineer');
-    for(const tag of ['ML Model Validation','OSS/BSS','REST APIs','SQL','Splunk','System Integration'])assert.ok(timeline.text.includes(tag));
+    const amdocs=DEFAULT_EXPERIENCE.find(role=>role.id==='amdocs-test-engineer');
+    for(const text of [...amdocs.timelineTags,...amdocs.bullets])assert.ok(timeline.text.includes(text));
+   }else if(stage==='after' && route==='/experience'){
+    const metrics=await evaluate(`(()=>{const grid=document.querySelector('#amdocs-test-engineer [data-experience-metrics]');return {values:[...grid.querySelectorAll('dd')].map(el=>el.textContent),columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length}})()`);
+    assert.deepEqual(metrics.values,['150+','40+','~80%','300+','7','0']);
+    assert.equal(metrics.columns,width>=768?3:width>=360?2:1);
    }
    const capture=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
    await writeFile(`artifacts/amdocs/${stage}${suffix}-${route==='/'?'timeline':'experience'}-${theme}-${width}.png`,Buffer.from(capture.data,'base64'));
@@ -71,8 +76,9 @@ try{
   await delay(300);
   assert.equal(await evaluate(`!!document.querySelector('dialog[open]')`),true);
   assert.equal(await evaluate(`document.activeElement?.getAttribute('aria-label')`),'Close experience details');
-  assert.equal(await evaluate(`document.querySelector('dialog').innerText.includes('rather than developing or training')`),true);
-  assert.equal(await evaluate(`document.querySelectorAll('dialog li').length`),36);
+  assert.equal(await evaluate(`document.querySelector('dialog').innerText.includes('rather than model development or training')`),true);
+  assert.equal(await evaluate(`document.querySelectorAll('dialog li').length`),60);
+  assert.equal(await evaluate(`document.querySelectorAll('dialog [data-experience-metrics] dd').length`),6);
   assert.equal(await evaluate(`document.body.style.overflow`),'hidden');
   await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:600,y:400});await delay(400);
   const cursor=await evaluate(`(()=>{const dot=document.querySelector('dialog .custom-cursor:last-child');const ring=document.querySelector('dialog .custom-cursor');return {visible:getComputedStyle(dot).visibility,display:getComputedStyle(dot).display,x:dot.getBoundingClientRect().x+dot.getBoundingClientRect().width/2,y:dot.getBoundingClientRect().y+dot.getBoundingClientRect().height/2,ringX:ring.getBoundingClientRect().x+ring.getBoundingClientRect().width/2,backgroundHidden:Array.from(document.querySelectorAll('body > .custom-cursor')).every(cursor=>getComputedStyle(cursor).visibility==='hidden')}})()`);
