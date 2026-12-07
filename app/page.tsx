@@ -13,7 +13,6 @@ import ProjectApplicationPreview from "@/components/ProjectApplicationPreview";
 import { TEACHING_EXPERIENCE, withVerifiedExperience } from "@/lib/content/experience";
 import { AMDOCS_EXPERIENCE } from "@/lib/content/amdocs";
 import { RESEARCH_EXPERIENCE } from "@/lib/content/research";
-import { DEFAULT_PROJECTS } from "@/lib/content/defaults";
 import { withProjectPresentation, featuredWork } from "@/lib/project-presentation";
 import type { ExperienceContent, ProjectContent } from "@/lib/content/types";
 
@@ -157,7 +156,6 @@ const timelineItems: {
 
 // ─── Featured projects data ─────────────────────────────────────────────────
 const homeProject = (item:ProjectContent,index:number) => ({ ...withProjectPresentation(item),num:String(index+1).padStart(2,"0"),type:item.status === "in-progress" ? "In progress" : "Project",href:"/projects" });
-const featuredProjects = featuredWork(DEFAULT_PROJECTS).map(homeProject);
 
 // ─── Timeline item component ─────────────────────────────────────────────────
 function TimelineItem({ item, index }: { item: (typeof timelineItems)[0]; index: number }) {
@@ -344,14 +342,14 @@ const skillSnapshot = [
 
 // ─── Page ────────────────────────────────────────────────────────────────────
 export default function Home() {
-  const [homeTimeline, setHomeTimeline] = useState(timelineItems);
-  const [homeProjects, setHomeProjects] = useState(featuredProjects);
+  const [homeTimeline, setHomeTimeline] = useState(timelineItems.filter(item=>item.type==="Education"));
+  const [homeProjects, setHomeProjects] = useState<ReturnType<typeof homeProject>[]>([]);
 
   useEffect(() => {
     fetch("/api/content/experience").then((r) => r.ok ? r.json() : Promise.reject()).then((items:ExperienceContent[]) => {
       const work = items.map(withVerifiedExperience).filter((item) => item.showOnTimeline).map((item) => ({ period:item.period, title:item.title, org:`${item.organization}${item.client ? ` — ${item.client}` : item.subdepartment ? `, ${item.subdepartment}` : ""}`, location:item.location, type:item.type.toLowerCase().includes("research") ? "Research" : "Work", color:item.accent as ColorKey, tags:item.timelineTags ?? item.tags.slice(0, 5), logo:{ type:"image" as const, src:item.logo ?? "/soc-logo.png", size:item.organization === "Amdocs" ? undefined : 187 }, bullets:item.competencies ? item.bullets : item.bullets.slice(0, 3) }));
       const education = timelineItems.filter((item) => item.type === "Education");
-      if (work.length) setHomeTimeline([...work, ...education]);
+      setHomeTimeline([...work, ...education]);
     }).catch(() => {});
     fetch("/api/content/projects").then((r) => r.ok ? r.json() : Promise.reject()).then((items:ProjectContent[]) => {
       setHomeProjects(featuredWork(items).map(homeProject));

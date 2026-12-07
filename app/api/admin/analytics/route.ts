@@ -4,14 +4,14 @@ import { getTrafficReport, sanitizeAudienceSegment, sanitizeVisitorKey, setVisit
 
 export const dynamic = "force-dynamic";
 export async function GET(req: NextRequest) {
-  if (!isValidAdminRequest(req)) return NextResponse.json({ error:"Unauthorized" }, { status:401 });
+  if (!await isValidAdminRequest(req)) return NextResponse.json({ error:"Unauthorized" }, { status:401 });
   const days = Math.min(90, Math.max(7, Number(req.nextUrl.searchParams.get("days")) || 30));
   try { return NextResponse.json(await getTrafficReport(days), { headers:{ "Cache-Control":"private, no-store" } }); }
   catch (error) { console.error("[analytics] Report failed", error); return NextResponse.json({ error:"Traffic data is unavailable until the portfolio table is provisioned." }, { status:503 }); }
 }
 
 export async function PATCH(req: NextRequest) {
-  if (!isValidAdminRequest(req)) return NextResponse.json({ error:"Unauthorized" }, { status:401 });
+  if (!await isValidAdminRequest(req)) return NextResponse.json({ error:"Unauthorized" }, { status:401 });
   const body = await req.json().catch(() => ({}));
   const visitorKey = sanitizeVisitorKey(body.visitorKey);
   const segment = sanitizeAudienceSegment(body.segment);

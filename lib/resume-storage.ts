@@ -35,7 +35,7 @@ export async function resumeStatus() {
       const output = await client.send(new HeadObjectCommand({ Bucket:bucket, Key:key }));
       return { configured:true, source:"s3", size:output.ContentLength ?? null, updatedAt:output.LastModified?.toISOString() ?? null, filename:RESUME_DOWNLOAD_NAME };
     } catch (error) {
-      if (!missing(error)) throw error;
+      if (!missing(error) && !(error instanceof Error && "$metadata" in error && (error.$metadata as {httpStatusCode?:number}).httpStatusCode === 403)) throw error;
     }
   }
   const details = await stat(bundledPath());

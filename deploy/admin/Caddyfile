@@ -1,0 +1,25 @@
+# Point this dedicated hostname to the gateway. The upstream is the public
+# portfolio HTTPS hostname, without a scheme or path.
+{$ADMIN_HOST} {
+	tls {
+		client_auth {
+			mode require_and_verify
+			trust_pool file {$ADMIN_DEVICE_CA_FILE}
+		}
+	}
+	@foreignWrite {
+		not method GET HEAD
+		not header Origin https://{$ADMIN_HOST}
+	}
+	respond @foreignWrite 403
+	@dashboard path /admin /admin/* /api/admin/* /api/contact /api/resume /_next/static/* /favicon.ico
+	handle @dashboard {
+		reverse_proxy https://{$PORTFOLIO_HOST} {
+			header_up Host {$PORTFOLIO_HOST}
+			header_up X-Admin-Gateway {$ADMIN_GATEWAY_SECRET}
+			header_up X-Admin-Device {tls_client_fingerprint}
+			header_down Cache-Control "private, no-store"
+		}
+	}
+	respond 404
+}

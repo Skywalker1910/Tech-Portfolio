@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { PutCommand, ScanCommand } from "@aws-sdk/lib-dynamodb";
+import { PutCommand, paginateScan } from "@aws-sdk/lib-dynamodb";
+import { reserveRequest } from "@/lib/request-quota";
+import { bindId, browserBinding } from "@/lib/analytics-binding";
+import { readBoundedBody } from "@/lib/bounded-request";
 import { docClient, CONTACTS_TABLE, DeleteCommand, UpdateCommand } from "@/lib/dynamodb";
 import { isValidAdminRequest } from "@/lib/adminAuth";
 import { getAnalyticsVisitorReference } from "@/lib/analytics";
@@ -27,11 +30,14 @@ type ContactSubmission = {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    let body;
+    try { body=JSON.parse((await readBoundedBody(req,16384)).toString()); }
+    catch(error) { return NextResponse.json({error:"Invalid submission."},{status:error instanceof RangeError?413:400}); }
+    if (!body || typeof body !== "object") return NextResponse.json({error:"Invalid submission."},{status:400});
     const { firstName, lastName, email, message, analyticsVisitorId } = body;
 
     // Validate required fields
-    if (!firstName || !lastName || !email || !message) {
+    if (![firstName,lastName,email,message].every(v=>typeof v === "string" && v.trim()) || firstName.length>80 || lastName.length>80 || email.length>254 || message.length>4000) {
       return NextResponse.json(
         { error: "All fields are required" },
         { status: 400 }
@@ -47,7 +53,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const visitor = getAnalyticsVisitorReference(analyticsVisitorId);
+    const visitor = getAnalyticsVisitorReference(bindId(browserBinding(req),analyticsVisitorId));
+    const denied = await reserveRequest("contact", 30, 3600);
+    if (denied) return denied;
     const submission: ContactSubmission = {
       id: crypto.randomUUID(),
       firstName: firstName.trim(),
@@ -83,15 +91,14 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
-  if (!isValidAdminRequest(req)) {
+  if (!await isValidAdminRequest(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
-    const result = await docClient.send(
-      new ScanCommand({ TableName: CONTACTS_TABLE })
-    );
-    return NextResponse.json(result.Items ?? []);
+    const items = [];
+    for await (const page of paginateScan({client:docClient},{TableName:CONTACTS_TABLE})) items.push(...(page.Items ?? []));
+    return NextResponse.json(items,{headers:{"Cache-Control":"no-store"}});
   } catch (error) {
     console.error("Error fetching submissions:", error);
     return NextResponse.json(
@@ -102,7 +109,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  if (!isValidAdminRequest(req)) {
+  if (!await isValidAdminRequest(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -125,7 +132,7 @@ export async function DELETE(req: NextRequest) {
 const VALID_SENDER_TYPES = new Set(["recruiter", "visitor", "friend", "test", null]);
 
 export async function PATCH(req: NextRequest) {
-  if (!isValidAdminRequest(req)) {
+  if (!await isValidAdminRequest(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

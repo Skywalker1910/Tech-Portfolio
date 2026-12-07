@@ -13,6 +13,11 @@ import type { NextConfig } from "next";
 const isGitHubPages = process.env.NEXT_PUBLIC_GITHUB_PAGES === "true";
 
 const nextConfig: NextConfig = {
+  async headers() {
+    return ["/admin/:path*", "/api/admin/:path*", "/api/contact"].map(source => ({
+      source, headers:[{key:"Cache-Control",value:"private, no-store"},{key:"X-Frame-Options",value:"DENY"}],
+    }));
+  },
   outputFileTracingIncludes:{"/api/*":["./.geoip/*.bin.br"]},
   // --- GitHub Pages static-export settings (no-op for Amplify/main) ---
   ...(isGitHubPages && {

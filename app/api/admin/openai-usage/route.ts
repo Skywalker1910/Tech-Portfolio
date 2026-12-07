@@ -5,7 +5,7 @@ import { getOpenAIUsageReport, OpenAIUsageApiError } from "@/lib/openai-usage";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  if (!isValidAdminRequest(req)) return NextResponse.json({ error:"Unauthorized" }, { status:401 });
+  if (!await isValidAdminRequest(req)) return NextResponse.json({ error:"Unauthorized" }, { status:401 });
   const days = Math.min(90, Math.max(7, Number(req.nextUrl.searchParams.get("days")) || 30));
   try {
     return NextResponse.json(await getOpenAIUsageReport(days), { headers:{ "Cache-Control":"private, no-store" } });

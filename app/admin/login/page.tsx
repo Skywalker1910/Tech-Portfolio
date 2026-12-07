@@ -35,7 +35,7 @@ export default function DashboardLogin() {
         router.push("/admin");
       } else {
         setStatus("error");
-        setErrorMsg("Invalid admin key. Access denied.");
+        setErrorMsg(res.status === 429 ? "Login limit reached. Try again in 15 minutes." : res.status === 503 ? "Login temporarily unavailable." : "Access denied.");
       }
     } catch {
       setStatus("error");

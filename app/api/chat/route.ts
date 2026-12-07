@@ -3,12 +3,15 @@ import OpenAI from "openai";
 import { buildPortfolioContext } from "@/lib/portfolio-context";
 import { getChatSources, retrievePortfolioContext } from "@/lib/rag/retrieval";
 import type { BB8Action, PortfolioRoute } from "@/lib/bb8-actions";
-import { getAnalyticsContext, recordChatUsage, sanitizeAnalyticsId, type AnalyticsClientHints, type ChatTokenUsage } from "@/lib/analytics";
+import { getAnalyticsContext, recordChatUsage, type AnalyticsClientHints, type ChatTokenUsage } from "@/lib/analytics";
 import { volatileRequestKey } from "@/lib/request-rate-limit";
 import { promptReviewAllowed, recordPromptForReview } from "@/lib/chat-review";
 import { resolveAnalyticsLocation } from "@/lib/analytics-location";
 import { retrievalQuery } from "@/lib/rag/policy";
 import { RESUME_URL } from "@/lib/resume-config";
+import { reserveRequest } from "@/lib/request-quota";
+import { bindId, browserBinding } from "@/lib/analytics-binding";
+import { readBoundedBody } from "@/lib/bounded-request";
 
 export const dynamic = "force-dynamic";
 
@@ -177,13 +180,13 @@ export async function POST(req: NextRequest) {
   let clientHints: AnalyticsClientHints = {};
   let reviewAllowed = false;
   try {
-    const body = await req.json();
+    const body = JSON.parse((await readBoundedBody(req,32768)).toString());
     conversation = parseMessages(body);
     const candidate = body?.telemetry;
     if (candidate && typeof candidate === "object") {
-      const visitorId = sanitizeAnalyticsId(candidate.visitorId);
-      const sessionId = sanitizeAnalyticsId(candidate.sessionId);
-      const chatSessionId = sanitizeAnalyticsId(candidate.chatSessionId);
+      const visitorId = bindId(browserBinding(req),candidate.visitorId);
+      const sessionId = bindId(browserBinding(req),candidate.sessionId);
+      const chatSessionId = bindId(browserBinding(req),candidate.chatSessionId);
       const tier = candidate.tier === "enhanced" ? "enhanced" : candidate.tier === "basic" ? "basic" : null;
       if (visitorId && sessionId && chatSessionId && tier) telemetry = { visitorId, sessionId, chatSessionId, tier };
     }
@@ -198,6 +201,8 @@ export async function POST(req: NextRequest) {
   }
 
   const startedAt = Date.now();
+  const limited = await reserveRequest("public-chat", 200, 86400);
+  if (limited) return limited;
   const analyticsContext = telemetry ? getAnalyticsContext(req.headers, clientHints) : null;
   if (analyticsContext) analyticsContext.location = await resolveAnalyticsLocation(req.headers, analyticsContext.location);
   let retrievalMode: string | null = null;

@@ -251,9 +251,9 @@ Enhanced traffic source uses the browser referrer and stores only an allow-liste
 ## Authentication and trust boundaries
 
 1. I submit `ADMIN_KEY` to `/api/admin/session`.
-2. The server uses constant-time comparison and issues a signed eight-hour session cookie.
+2. The server verifies the device certificate assertion and admin key, then issues a one-hour session cookie.
 3. The cookie is `HttpOnly`, `SameSite=Strict`, and `Secure` in production.
-4. Protected APIs validate the signature and expiration on every request.
+4. Protected APIs verify the device and check the session record and expiry on every request.
 5. All content fields, URLs, enums, IDs, arrays, and analytics paths are validated server-side.
 
 This model is appropriate for my single-admin workflow. If I expand administration to multiple users, I should replace it with Cognito or another identity provider and role-based authorization.

@@ -7,13 +7,13 @@ export const dynamic="force-dynamic";
 export const maxDuration=30;
 const json=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{"Cache-Control":"no-store"}});
 export async function GET(req:NextRequest) {
-  if (!isValidAdminRequest(req)) return json({error:"Unauthorized"},401);
+  if (!await isValidAdminRequest(req)) return json({error:"Unauthorized"},401);
   try {return json({status:await getEvaluationStatus()});} catch {return json({error:"Evaluation status unavailable."},503);}
 }
 export async function POST(req:NextRequest) {
-  if (!isValidAdminRequest(req)) return json({error:"Unauthorized"},401);
+  if (!await isValidAdminRequest(req)) return json({error:"Unauthorized"},401);
   const origin=req.headers.get("origin");
-  if (origin && origin!==new URL(req.url).origin) return json({error:"Cross-origin evaluation forbidden."},403);
+  if (origin && origin!==(process.env.ADMIN_ORIGIN || new URL(req.url).origin)) return json({error:"Cross-origin evaluation forbidden."},403);
   const body=await req.json().catch(()=>null);
   if (!body || !["retrieval","answers"].includes(body.preset)) return json({error:"Choose a supported preset."},400);
   const plan=evaluationPlan(body.preset);

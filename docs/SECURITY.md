@@ -25,16 +25,7 @@ The browser is never trusted to authorize a mutation, determine an AWS resource,
 
 ## Admin authentication
 
-1. I submit `ADMIN_KEY` to `POST /api/admin/session`.
-2. The server compares it with constant-time `timingSafeEqual`.
-3. A successful login receives a signed token containing an eight-hour expiration.
-4. The token is stored in the `portfolio_admin_session` cookie.
-5. The cookie is `HttpOnly`, `SameSite=Strict`, scoped to `/`, and `Secure` in production.
-6. Every protected route verifies the signature and expiration.
-
-The raw admin key is not stored in browser storage. `ADMIN_SESSION_SECRET` signs the cookie; if omitted, the implementation falls back to `ADMIN_KEY`. A dedicated signing secret is preferred because it separates login and session-signing responsibilities.
-
-The legacy `x-admin-key` request header remains accepted for controlled automation and backward compatibility. It should not be used by public browser code.
+Each admin page requires an approved client certificate through the dedicated gateway. Login exchanges the admin key for a revocable one-hour session bound to that device. Every privileged API checks both credentials. See [device enrollment and login quotas](ADMIN_DEVICES.md).
 
 This authentication model is intentionally designed for my single-admin workflow. It does not provide multiple identities, role-based access control, password recovery, or audit attribution. If I add those requirements, I will need a managed identity system such as Amazon Cognito.
 

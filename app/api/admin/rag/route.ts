@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 const unauthorized = () => NextResponse.json({ error:"Unauthorized" }, { status:401 });
 
 export async function GET(req: NextRequest) {
-  if (!isValidAdminRequest(req)) return unauthorized();
+  if (!await isValidAdminRequest(req)) return unauthorized();
   const env = getRagConfig(); const embedding = getEmbeddingConfig(); const runtime = await getRagRuntimeSettings();
   let vectors:number | null = null; let connection:"connected" | "unconfigured" | "error" = env.vectorBucketName ? "connected" : "unconfigured";
   if (env.vectorBucketName) { try { vectors = await countIndexedVectors(); } catch { connection = "error"; } }
@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
-  if (!isValidAdminRequest(req)) return unauthorized();
+  if (!await isValidAdminRequest(req)) return unauthorized();
   const body = await req.json().catch(() => ({}));
   const topK = Math.min(10, Math.max(1, Math.round(Number(body.topK) || 4)));
   const maxDistance = Math.min(2, Math.max(0, Number(body.maxDistance) || 0));
@@ -30,7 +30,7 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  if (!isValidAdminRequest(req)) return unauthorized();
+  if (!await isValidAdminRequest(req)) return unauthorized();
   const body = await req.json().catch(() => ({}));
   if (body.action !== "reindex" && body.action !== "sync-profile") return NextResponse.json({ error:"Unknown action." }, { status:400 });
   try {
