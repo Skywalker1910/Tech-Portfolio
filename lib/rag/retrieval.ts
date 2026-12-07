@@ -192,7 +192,9 @@ export async function retrievePortfolioContext(
 
   try {
     const search = options.semanticSearch ?? ((q: string, k: number, distance: number) => retrieveFromS3Vectors(q, options.openai ?? new OpenAI({ apiKey: process.env.OPENAI_API_KEY }), k, distance));
-    const semanticChunks = (await search(query, topK, maxDistance)).filter(chunk => qualifiesDistance(chunk, maxDistance));
+    const published = new Map(liveChunks.map(chunk => [chunk.id,chunk]));
+    const semanticChunks = (await search(query, topK, maxDistance)).filter(chunk =>
+      qualifiesDistance(chunk, maxDistance) && (requestedMode !== "auto" || published.get(chunk.id)?.content === chunk.content));
     // Hybrid retrieval keeps exact page/topic matches (for example, "projects")
     // alongside semantic S3 Vector matches instead of letting generic summaries crowd them out.
     const lexicalChunks = requestedMode === "semantic" ? [] : retrieveLocally(query, Math.min(2, topK), liveChunks);

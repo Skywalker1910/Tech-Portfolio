@@ -7,7 +7,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { trackBasicAnalyticsEvent } from "@/lib/client-analytics";
 import ProjectApplicationPreview from "@/components/ProjectApplicationPreview";
 import ProjectTechnicalDetails from "@/components/ProjectTechnicalDetails";
-import { DEFAULT_PROJECTS } from "@/lib/content/defaults";
 import { withProjectPresentation, type ProjectPresentation } from "@/lib/project-presentation";
 
 const projectFeature = (title:string) => `project:${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "unknown"}`;
@@ -135,10 +134,9 @@ const CASE_STUDIES: CaseStudy[] = [
   },
 ];
 
-const ALL: Project[] = DEFAULT_PROJECTS.map(withProjectPresentation);
 
 export default function Projects() {
-  const [projects, setProjects] = useState<Project[]>(ALL);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [q, setQ] = useState("");
   const [tag, setTag] = useState<string | undefined>();
   const [status, setStatus] = useState<string | undefined>();

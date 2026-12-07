@@ -26,11 +26,11 @@ or contact tables. The portfolio uses the existing Amplify compute role and
 `APP_AWS_REGION`. Keep explicit long-lived credentials unset in production.
 
 Grant only the necessary table access to the existing Amplify compute role:
-`dynamodb:Query` for the leaderboard, and the underlying `dynamodb:PutItem`
+`dynamodb:GetItem` for completed-run lookups, `dynamodb:Query` for the leaderboard, and the underlying `dynamodb:PutItem`
 permissions required for its transactional writes, scoped to the new table ARN.
 Use AWS's transaction IAM guidance rather than inventing a
 `dynamodb:TransactWriteItems` policy action. Verify the actual operation succeeds
-under the role. Scope any future maintenance/delete permissions separately.
+under the role. Grant `dynamodb:DeleteItem` for releasing moderation leases with a `dynamodb:LeadingKeys` condition scoped to `REVIEW#*`.
 
 Storage contract:
 

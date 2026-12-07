@@ -51,6 +51,7 @@ export default function TrafficTracker() {
   const enhancedEnabledRef = useRef(false);
   const [preference, setPreference] = useState<AnalyticsPreference|null>(null);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const registration = useRef<Promise<void>>(Promise.resolve());
   const [ready, setReady] = useState(false);
   const privacySignal = typeof navigator !== "undefined" && browserPrivacySignal(navigator as Navigator & { globalPrivacyControl?:boolean });
   const basicEnabled = ready && optionalAnalyticsAllowed(preference, privacySignal);
@@ -74,7 +75,7 @@ export default function TrafficTracker() {
     const identity = getOrCreateAnalyticsIdentity({ sessionStorage, localStorage, preference, privacySignal });
     if (identity.reported) return;
     let cancelled=false;
-    const body=JSON.stringify({eventType:"visitor_session_started",eventId:identity.sessionId,visitorId:identity.visitorId,sessionId:identity.sessionId,source:trafficSource()});
+    const body=JSON.stringify({eventType:"visitor_session_started",eventId:identity.sessionId,visitorId:identity.visitorId,sessionId:identity.sessionId,enhanced:enhancedAnalyticsAllowed(preference,privacySignal),source:trafficSource()});
     const report=async()=>{
       for(let attempt=0;attempt<3&&!cancelled;attempt++) {
         try {
@@ -86,7 +87,7 @@ export default function TrafficTracker() {
         if(attempt<2)await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));
       }
     };
-    void report();
+    registration.current = report();
     return ()=>{cancelled=true;};
   }, [pathname, preference, privacySignal, ready]);
 
@@ -130,12 +131,12 @@ export default function TrafficTracker() {
     activePage.current = { eventId, startedAt:now, reported:false };
     const identity = getOrCreateAnalyticsIdentity({ sessionStorage, localStorage, preference, privacySignal, now });
     const journey = enhancedEnabledRef.current ? { visitId:getOrCreateEnhancedVisitId(sessionStorage, now), source:trafficSource() } : {};
-    fetch("/api/analytics", {
+    void registration.current.then(() => fetch("/api/analytics", {
       method:"POST",
       headers:{ "Content-Type":"application/json" },
       body:JSON.stringify({ eventType:"page_view", path:pathname, eventId, visitorId:identity.visitorId, sessionId:identity.sessionId, client:clientHints(), ...journey }),
       keepalive:true,
-    }).catch(() => {});
+    })).catch(() => {});
     return () => reportEngagement();
   }, [basicEnabled, pathname, preference, privacySignal, reportEngagement]);
 

@@ -5,24 +5,76 @@ import { NextRequest } from "next/server";
 import { runAdminEvaluation, storedEvaluationReport } from "../lib/rag/admin-evaluation";
 import { evaluationClaimCommand } from "../lib/rag/evaluation-store";
 import { POST, GET } from "../app/api/admin/rag/evaluation/route";
+import { docClient } from "../lib/dynamodb";
+import * as sessions from "../app/api/admin/session/route";
+import { GetCommand, PutCommand, DeleteCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { buildPortfolioChunks } from "../lib/rag/knowledge";
 import { EVALUATION_PRICING } from "../lib/rag/evaluation-pricing";
 
 const corpus=buildPortfolioChunks();
 const fixtureClient = new OpenAI({apiKey:"synthetic-test-key",maxRetries:0});
 
-test("admin endpoints require authentication, reject unapproved/cross-origin paid runs",async()=>{
+test("login throttles approved devices, binds sessions, and revokes on logout",async(t)=>{
+  const device="a".repeat(64), other="c".repeat(64), gateway="d".repeat(64);
+  const config={ADMIN_GATEWAY_SECRET:gateway,ADMIN_DEVICE_FINGERPRINTS:[device,other].join(","),ADMIN_KEY:"test-password"};
+  const originals=Object.fromEntries(Object.keys(config).map(key=>[key,process.env[key]]));
+  Object.assign(process.env,config);
+  t.after(()=>{for(const [key,value] of Object.entries(originals)){if(value===undefined)delete process.env[key];else process.env[key]=value;}});
+  let attempts=0;
+  let stored:Record<string,unknown>|undefined;
+  t.mock.method(docClient,"send",async(command:unknown)=>{
+    if(command instanceof UpdateCommand) {
+      assert.equal(command.input.ExpressionAttributeValues?.[":limit"],5);
+      assert.ok(command.input.ConditionExpression?.includes("#used < :limit"));
+      if(++attempts>5)throw Object.assign(new Error(),{name:"ConditionalCheckFailedException"});
+    } else if(command instanceof PutCommand) stored=command.input.Item;
+    else if(command instanceof GetCommand)return {Item:stored};
+    else if(command instanceof DeleteCommand)stored=undefined;
+    else assert.fail("Unexpected storage call");
+    return {};
+  });
+  const request=(key:string,id=device,cookie="")=>new NextRequest("https://admin.example/admin",{
+    method:"POST",headers:{"x-admin-device":id,"x-admin-gateway":gateway,cookie},body:JSON.stringify({key})
+  });
+  assert.equal((await sessions.POST(request(config.ADMIN_KEY,"unapproved"))).status,403);
+  assert.equal(attempts,0);
+  const success=await sessions.POST(request(config.ADMIN_KEY));
+  assert.equal(success.status,200);
+  const cookie=success.headers.get("set-cookie")!.split(";")[0];
+  assert.equal((await sessions.GET(request("",other,cookie))).status,401);
+  assert.equal((await sessions.GET(request("",device,cookie))).status,200);
+  await sessions.DELETE(request("",device,cookie));
+  assert.equal((await sessions.GET(request("",device,cookie))).status,401);
+  for(let i=1;i<5;i++)assert.equal((await sessions.POST(request("é".repeat(13)))).status,401);
+  assert.equal((await sessions.POST(request(config.ADMIN_KEY))).status,429);
+});
+
+test("admin endpoints require device and session, reject unapproved/cross-origin paid runs",async(t)=>{
+  const device="a".repeat(64);
+  const gateway="b".repeat(64);
+  t.mock.method(docClient,"send",async()=>({Item:{device,expiresAt:Date.now()/1000+60}}));
+  const oldGateway=process.env.ADMIN_GATEWAY_SECRET,oldDevices=process.env.ADMIN_DEVICE_FINGERPRINTS;
+  process.env.ADMIN_GATEWAY_SECRET=gateway;
+  process.env.ADMIN_DEVICE_FINGERPRINTS=device;
   const prior=process.env.ADMIN_KEY; process.env.ADMIN_KEY="synthetic-admin-key";
   try {
     assert.equal((await GET(new NextRequest("http://localhost/api/admin/rag/evaluation"))).status,401);
-    const send=(body:unknown,origin?:string)=>POST(new NextRequest("http://localhost/api/admin/rag/evaluation",{method:"POST",headers:{"x-admin-key":"synthetic-admin-key","Content-Type":"application/json",...(origin?{origin}: {})},body:JSON.stringify(body)}));
+    const headers={"x-admin-device":device,"x-admin-gateway":gateway,cookie:"portfolio_admin_session="+"c".repeat(64)};
+    for(const incomplete of [{"x-admin-key":"synthetic-admin-key"},{cookie:headers.cookie},{"x-admin-device":device,cookie:headers.cookie}]) {
+      assert.equal((await GET(new NextRequest("http://localhost/api/admin/rag/evaluation",{headers:new Headers(Object.entries(incomplete) as [string,string][])}))).status,401);
+    }
+    const send=(body:unknown,origin?:string)=>POST(new NextRequest("http://localhost/api/admin/rag/evaluation",{method:"POST",headers:{...headers,"Content-Type":"application/json",...(origin?{origin}: {})},body:JSON.stringify(body)}));
     assert.equal((await send({action:"run",preset:"retrieval",approved:false})).status,400);
     assert.equal((await send({action:"dry-run",preset:"retrieval"},"https://attacker.invalid")).status,403);
     assert.equal((await send({action:"dry-run",preset:"unknown"})).status,400);
     const dry=await send({action:"dry-run",preset:"answers"}); assert.equal(dry.status,200);
     const {plan}=await dry.json();assert.equal(plan.budgetUsd,.05);assert.equal(plan.dryRun,true);
     assert.deepEqual(plan.topK,[4,6,8]);assert.equal(plan.independentHitK,3);
-  } finally { if(prior===undefined)delete process.env.ADMIN_KEY;else process.env.ADMIN_KEY=prior; }
+  } finally {
+    for(const [name,value] of Object.entries({ADMIN_KEY:prior,ADMIN_GATEWAY_SECRET:oldGateway,ADMIN_DEVICE_FINGERPRINTS:oldDevices})) {
+      if(value===undefined) delete process.env[name]; else process.env[name]=value;
+    }
+  }
 });
 
 test("distributed claim atomically guards global lease, cooldown and request replay",()=>{

@@ -9,6 +9,11 @@ import type { NextConfig } from "next";
 // and port) you use while developing. Commonly that's http://<ip>:3000.
 
 const nextConfig: NextConfig = {
+  async headers() {
+    return ["/admin/:path*", "/api/admin/:path*", "/api/contact"].map(source => ({
+      source, headers:[{key:"Cache-Control",value:"private, no-store"},{key:"X-Frame-Options",value:"DENY"}],
+    }));
+  },
   outputFileTracingIncludes:{"/api/*":["./.geoip/*.bin.br"]},
   images: {
     remotePatterns: [

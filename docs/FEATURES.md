@@ -45,8 +45,8 @@ This document is the source-of-truth inventory for the portfolio’s shipped app
 ## Admin Command Center
 
 - Private `/admin` interface with portfolio-consistent light and dark styling.
-- Eight-hour signed `HttpOnly`, `SameSite=Strict` admin session; the raw admin key is not stored in browser storage.
-- In-memory login-attempt rate limiting and legacy `x-admin-key` support for local automation.
+- Revocable one-hour sessions tied to each approved device certificate.
+- A shared DynamoDB limit of five login attempts per device per 15-minute window.
 - Dashboard sections for:
   - Contact messages: search, filtering, read state, sender classification, deletion, and consent-aware links to enhanced visitor journeys.
   - Projects: create, edit, order, publish, draft, and delete.

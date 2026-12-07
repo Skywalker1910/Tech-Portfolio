@@ -86,7 +86,7 @@ Detailed system, sequence, trust-boundary, and data-model diagrams are available
 ## Reliability and privacy posture
 
 - Server-only credentials remain outside browser bundles and production AWS access uses temporary compute-role credentials.
-- Admin sessions are signed, eight-hour, `HttpOnly`, `SameSite=Strict` cookies.
+- Admin access requires an enrolled device and a revocable one-hour session. See [device enrollment](docs/ADMIN_DEVICES.md).
 - OpenAI chat requests set `store: false`; the application does not persist BB-8 transcripts server-side. Updated Basic/Enhanced consent enables 90-day, redacted latest-prompt review.
 - RAG falls back to deterministic local retrieval when semantic retrieval is disabled or unavailable.
 - Live content falls back to source-controlled defaults when DynamoDB cannot be read.

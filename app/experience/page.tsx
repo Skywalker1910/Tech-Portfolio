@@ -8,9 +8,7 @@ import { createPortal } from "react-dom";
 import CustomCursor from "@/components/CustomCursor";
 import type { ExperienceContent } from "@/lib/content/types";
 
-import { TEACHING_EXPERIENCE, withVerifiedExperience } from "@/lib/content/experience";
-import { AMDOCS_EXPERIENCE } from "@/lib/content/amdocs";
-import { RESEARCH_EXPERIENCE } from "@/lib/content/research";
+import { withVerifiedExperience } from "@/lib/content/experience";
 
 type Tag = { label: string; Icon: ComponentType<{ size?: number; className?: string }> };
 
@@ -46,12 +44,6 @@ const TECH_ICONS: Record<string, Tag["Icon"]> = {
   Docker: SiDocker, Linux: SiLinux, "Palmetto HPC": Server, Git: GitBranch,
   GitHub: SiGithub, "Coursera Labs": BookOpen, Salesforce: Workflow,
 };
-
-const roles: Role[] = [
-  roleFromContent(RESEARCH_EXPERIENCE),
-  roleFromContent(TEACHING_EXPERIENCE),
-  roleFromContent(AMDOCS_EXPERIENCE),
-];
 
 function roleFromContent(content: ExperienceContent): Role {
   const item = withVerifiedExperience(content);
@@ -209,7 +201,7 @@ export default function Experience() {
   const reducedMotion = useReducedMotion();
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const closeDetails = useCallback(() => setSelectedRole(null), []);
-  const [displayRoles, setDisplayRoles] = useState<Role[]>(roles);
+  const [displayRoles, setDisplayRoles] = useState<Role[]>([]);
   useEffect(() => { fetch("/api/content/experience").then((r) => r.ok ? r.json() : Promise.reject()).then((items:ExperienceContent[]) => { if (Array.isArray(items) && items.length) setDisplayRoles(items.map(roleFromContent)); }).catch(() => {}); }, []);
   useEffect(() => {
     const target = displayRoles.find(role => role.detailSections && `#${role.id}` === window.location.hash);

@@ -10,10 +10,7 @@ Each run has a shared OpenAI reservation ledger, maximum 12 paid attempts and a 
 
 All application APIs return JSON and execute as dynamic Next.js route handlers unless explicitly replaced by the static GitHub Pages build. Public input is untrusted and validated before AWS or third-party access.
 
-Protected routes accept either:
-
-- A valid signed admin session cookie, or
-- The legacy `x-admin-key` header for controlled automation.
+Protected routes require an enrolled device and a valid server-side admin session. See [admin device enrollment](ADMIN_DEVICES.md).
 
 Common error statuses are `400` for invalid input, `401` for missing/invalid admin authorization, `404` for unknown resource types, `429` for rate limits, `502` for an upstream AI failure, and `503` for unavailable configuration or infrastructure.
 

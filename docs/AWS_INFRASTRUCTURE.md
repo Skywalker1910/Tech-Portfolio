@@ -49,7 +49,7 @@ flowchart TB
 
 `amplify.yml` copies an allow-listed set of deployment variables into `.env.production` during the build. The allow list covers:
 
-- `ADMIN_KEY` and `ADMIN_SESSION_SECRET`
+- `ADMIN_KEY`, `ADMIN_GATEWAY_SECRET`, `ADMIN_ORIGIN`, and `ADMIN_DEVICE_FINGERPRINTS`
 - `APP_AWS_*`
 - `DYNAMODB_*`
 - `GITHUB_TOKEN`
@@ -112,7 +112,7 @@ arn:aws:s3vectors:REGION:ACCOUNT_ID:bucket/BUCKET_NAME/index/INDEX_NAME
 
 The runtime statement is scoped to that index rather than all vector buckets in the account.
 
-The resume feature uses a private general-purpose S3 bucket with default encryption enabled. Set `RESUME_BUCKET` in Amplify to enable admin uploads; `RESUME_OBJECT_KEY` optionally selects the object (default `portfolio/resume.pdf`). The Amplify SSR compute role needs only `s3:GetObject`, `s3:HeadObject`, and `s3:PutObject` on that object ARN. Keep S3 Block Public Access enabled; the app's `/api/resume` route serves the file. The upload route stores the PDF with SSE-S3 and `no-cache` metadata so replacements become visible through the stable URL.
+The resume feature uses a private general-purpose S3 bucket with default encryption enabled. Set `RESUME_BUCKET` in Amplify to enable admin uploads; `RESUME_OBJECT_KEY` optionally selects the object (default `portfolio/resume.pdf`). The Amplify SSR compute role needs only `s3:GetObject` and `s3:PutObject` on that object ARN. Keep S3 Block Public Access enabled; the app's `/api/resume` route serves the file. The upload route stores the PDF with SSE-S3 and `no-cache` metadata so replacements become visible through the stable URL.
 
 ## DynamoDB configuration
 

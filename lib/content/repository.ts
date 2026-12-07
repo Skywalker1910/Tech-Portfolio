@@ -1,4 +1,4 @@
-import { DeleteCommand, GetCommand, PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { DeleteCommand, GetCommand, PutCommand, paginateQuery } from "@aws-sdk/lib-dynamodb";
 import { docClient, PORTFOLIO_TABLE } from "@/lib/dynamodb";
 import { defaultsFor } from "./defaults";
 import type { ContentKind, PortfolioContent, RagRuntimeSettings } from "./types";
@@ -12,20 +12,22 @@ export function isMissingPortfolioTable(error: unknown) {
 
 export async function listContent(kind: ContentKind, includeDrafts = false): Promise<PortfolioContent[]> {
   try {
-    const result = await docClient.send(new QueryCommand({
+    const rows = [];
+    for await (const page of paginateQuery({client:docClient},{
       TableName: PORTFOLIO_TABLE,
       KeyConditionExpression: "pk = :pk",
       ExpressionAttributeValues: { ":pk": contentPk(kind) },
-    }));
-    const records = (result.Items ?? []).map((item) => {
+    })) rows.push(...(page.Items ?? []));
+    const records = rows.map((item) => {
       const clean = { ...item };
       delete clean.pk;
       delete clean.sk;
       return clean as PortfolioContent;
     });
-    const source = records.length ? records : defaultsFor(kind);
+    const source = records.length || process.env.NODE_ENV === "production" ? records : defaultsFor(kind);
     return source.filter((item) => includeDrafts || item.published).sort((a, b) => a.sortOrder - b.sortOrder);
   } catch (error) {
+    if (process.env.NODE_ENV === "production") throw error;
     if (!isMissingPortfolioTable(error)) console.error(`[content] Could not read ${kind}; using bundled defaults.`, error);
     return [...defaultsFor(kind)].filter((item) => includeDrafts || item.published);
   }

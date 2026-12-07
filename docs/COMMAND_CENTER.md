@@ -10,7 +10,7 @@ The private `/admin` area is my operational control plane for live content, cont
 
 ```mermaid
 flowchart TB
-    Login[Admin login] --> Session[Signed eight-hour session]
+    Login[Device and admin key] --> Session[One-hour server session]
     Session --> Dashboard[Command Center]
     Dashboard --> Messages[Contact messages]
     Dashboard --> Projects[Project editor]
@@ -32,17 +32,7 @@ Public navigation, footer, and BB-8 chrome are suppressed below `/admin`; author
 
 ## Authentication
 
-The login route validates `ADMIN_KEY` with constant-time comparison and exchanges it for a signed session cookie. The cookie is:
-
-- Valid for eight hours.
-- `HttpOnly` so browser JavaScript cannot read it.
-- `SameSite=Strict` to reduce cross-site request exposure.
-- `Secure` in production.
-- Signed with `ADMIN_SESSION_SECRET`, falling back to `ADMIN_KEY` only when the dedicated secret is absent.
-
-The raw key is not stored in browser storage. The legacy `x-admin-key` header is still recognized for controlled automation and compatibility.
-
-Login attempts are protected by an in-memory, per-IP limit. Because the portfolio uses managed serverless compute, this is a lightweight process-local control rather than a distributed identity or lockout system.
+Access requires an enrolled device and an active server-side session. See [device enrollment and login quotas](ADMIN_DEVICES.md).
 
 ## Dashboard
 

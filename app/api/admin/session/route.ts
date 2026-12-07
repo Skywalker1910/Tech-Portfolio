@@ -1,34 +1,33 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ADMIN_SESSION_COOKIE, adminCookieOptions, createAdminSessionToken, isValidAdminKey, isValidAdminRequest } from "@/lib/adminAuth";
-import { volatileRequestKey } from "@/lib/request-rate-limit";
+import { approvedDevice, revokeAdminSession } from "@/lib/adminAuth";
+import { reserveRequest } from "@/lib/request-quota";
+import { readBoundedBody } from "@/lib/bounded-request";
 
 export const dynamic = "force-dynamic";
-const attempts = new Map<string, { count:number; resetAt:number }>();
 
 export async function GET(req: NextRequest) {
-  const authenticated = isValidAdminRequest(req);
+  const authenticated = await isValidAdminRequest(req);
   return NextResponse.json({ authenticated }, { status:authenticated ? 200 : 401 });
 }
 
 export async function POST(req: NextRequest) {
-  const requestKey = volatileRequestKey(req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local");
-  const now = Date.now();
-  for (const [key, value] of attempts) if (value.resetAt <= now) attempts.delete(key);
-  const entry = attempts.get(requestKey);
-  if (entry && entry.resetAt > now && entry.count >= 8) return NextResponse.json({ error:"Too many attempts. Try again shortly." }, { status:429 });
+  const device = approvedDevice(req.headers);
+  if (!device) return NextResponse.json({error:"Device unavailable."},{status:403});
+  const denied = await reserveRequest("login:"+device, 5, 900);
+  if (denied) return denied;
   let key = "";
-  try { key = String((await req.json()).key ?? ""); } catch {}
+  try { key = JSON.parse((await readBoundedBody(req,4096)).toString()).key; } catch {}
   if (!isValidAdminKey(key)) {
-    attempts.set(requestKey, { count:entry && entry.resetAt > now ? entry.count + 1 : 1, resetAt:now + 10 * 60_000 });
     return NextResponse.json({ error:"Invalid admin key." }, { status:401 });
   }
-  attempts.delete(requestKey);
   const response = NextResponse.json({ authenticated:true });
-  response.cookies.set(ADMIN_SESSION_COOKIE, createAdminSessionToken(), adminCookieOptions);
+  response.cookies.set(ADMIN_SESSION_COOKIE, await createAdminSessionToken(device), adminCookieOptions);
   return response;
 }
 
-export async function DELETE() {
+export async function DELETE(req:NextRequest) {
+  await revokeAdminSession(req);
   const response = NextResponse.json({ authenticated:false });
   response.cookies.set(ADMIN_SESSION_COOKIE, "", { ...adminCookieOptions, maxAge:0 });
   return response;
