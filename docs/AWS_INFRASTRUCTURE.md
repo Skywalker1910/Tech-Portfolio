@@ -78,13 +78,16 @@ The portfolio table requires:
     "dynamodb:PutItem",
     "dynamodb:DeleteItem",
     "dynamodb:UpdateItem",
-    "dynamodb:Query",
-    "dynamodb:TransactGetItems",
-    "dynamodb:TransactWriteItems"
+    "dynamodb:Query"
   ],
   "Resource": "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/portfolio-content"
 }
 ```
+
+DynamoDB transactions are authorized by the underlying item actions, not separate
+`dynamodb:TransactGetItems` or `dynamodb:TransactWriteItems` IAM actions. The login
+limiter's transactional reads and conditional puts use `dynamodb:GetItem` and
+`dynamodb:PutItem` on `portfolio-content`.
 
 The contacts table additionally uses `dynamodb:Scan` for the private inbox:
 

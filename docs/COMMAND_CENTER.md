@@ -144,7 +144,7 @@ Browser components call these APIs; they never connect directly to AWS. Every mu
 
 ## AWS dependencies
 
-The Command Center depends on the Amplify SSR compute role and the same application resources as public server routes. Its DynamoDB workload uses `BatchGetItem`, `GetItem`, `PutItem`, `DeleteItem`, `UpdateItem`, `Query`, `TransactGetItems` and `TransactWriteItems` on the portfolio table, plus contacts-table `Scan`. The login limiter requires the transaction actions. RAG status and reindex controls require vector read/write/list/delete access and OpenAI embedding access.
+The Command Center depends on the Amplify SSR compute role and the same application resources as public server routes. Its DynamoDB workload uses `BatchGetItem`, `GetItem`, `PutItem`, `DeleteItem`, `UpdateItem` and `Query` on the portfolio table, plus contacts-table `Scan`. Transactional operations use the IAM actions for their underlying item operations; the login limiter reads with `GetItem` and writes with `PutItem`. RAG status and reindex controls require vector read/write/list/delete access and OpenAI embedding access.
 
 The complete least-privilege split is maintained in [AWS Infrastructure](AWS_INFRASTRUCTURE.md).
 
