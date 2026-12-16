@@ -13,6 +13,8 @@
 # testing
 /coverage
 /artifacts/rag/
+# Private evidence, repository snapshots, annotations and evaluation reports.
+/private/
 /artifacts/*capture-profile*/
 /artifacts/preview-recording-profile/
 /artifacts/*-live.png

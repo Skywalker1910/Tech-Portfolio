@@ -10,6 +10,7 @@ import * as sessions from "../app/api/admin/session/route";
 import { GetCommand, PutCommand, DeleteCommand, TransactGetCommand, TransactWriteCommand } from "@aws-sdk/lib-dynamodb";
 import { buildPortfolioChunks } from "../lib/rag/knowledge";
 import { EVALUATION_PRICING } from "../lib/rag/evaluation-pricing";
+import { effectiveRagSettings } from "../lib/rag/config";
 
 const corpus=buildPortfolioChunks();
 const fixtureClient = new OpenAI({apiKey:"synthetic-test-key",maxRetries:0});
@@ -111,6 +112,27 @@ test("index drift prevents any paid request",async()=>{
     verify:async()=>{throw new Error("Index/corpus drift: synthetic");},search:async()=>{searches++;return [];}});
   assert.equal(report.state,"incomplete");assert.equal(report.paidCalls,0);assert.equal(searches,0);
   assert.match(report.stopReason!,/index differ/);
+});
+
+test("post-publish check verifies twice and scores current runtime settings against gold passages",async()=>{
+  const rolepilot={...corpus[0],id:"rolepilot-scope",documentId:"project-rolepilot",title:"RolePilot",section:"Privacy and scope",
+    content:"RolePilot does not submit applications or call an AI model.",searchText:"RolePilot does not submit applications or call an AI model."};
+  let verified=0;
+  let queries=0;
+  const report=await runAdminEvaluation("published","dev-career",{
+    client:fixtureClient,pricingNow:Date.parse(EVALUATION_PRICING["text-embedding-3-small"].verifiedAt),
+    corpus:async()=>[rolepilot],
+    verify:async()=>{verified++;},
+    runtime:async()=>({...effectiveRagSettings(),enabled:true,ranking:"rrf",topK:2,candidateK:12}),
+    search:async(_query,k)=>{queries++;assert.equal(k,12);return [{...rolepilot,distance:.1}];},
+  });
+  assert.equal(report.state,"complete");
+  assert.equal(verified,2);
+  assert.equal(queries,1);
+  assert.equal(report.publication?.skipped,4);
+  assert.equal(report.rows[0].rankingMetrics?.ndcg,1);
+  assert.equal(report.rows[0].rankingMetrics?.precision,.5);
+  assert.equal(report.rows[0].answer,undefined);
 });
 
 test("answer evaluation bounds spending and stores no answer text or provider errors",async()=>{

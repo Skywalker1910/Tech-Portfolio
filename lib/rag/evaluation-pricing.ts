@@ -1,8 +1,8 @@
-// Standard API list prices verified September 30, 2026. No cached-input discount
+// Standard API list prices verified December 15, 2026. No cached-input discount
 // is assumed. Unknown models fail closed rather than borrowing another rate.
 export const EVALUATION_PRICING = {
-  "gpt-5.6-terra": { inputPerMillion:2, reservationInputPerMillion:2.5, outputPerMillion:12, verifiedAt:"2026-09-30", source:"https://developers.openai.com/api/docs/models/gpt-5.6-terra" },
-  "text-embedding-3-small": { inputPerMillion:0.02, outputPerMillion:0, verifiedAt:"2026-09-30", source:"https://developers.openai.com/api/docs/models/text-embedding-3-small" },
+  "gpt-5.6-terra": { inputPerMillion:2, reservationInputPerMillion:2.5, outputPerMillion:12, verifiedAt:"2026-12-15", source:"https://developers.openai.com/api/docs/models/gpt-5.6-terra" },
+  "text-embedding-3-small": { inputPerMillion:0.02, outputPerMillion:0, verifiedAt:"2026-12-15", source:"https://developers.openai.com/api/docs/models/text-embedding-3-small" },
 } as const;
 
 export type EvaluationPrice = { inputPerMillion:number; outputPerMillion:number; reservationInputPerMillion?:number };

@@ -33,6 +33,9 @@ export type RetrievalResult = {
   durationMs: number;
   fallbackReason?: "disabled" | "missing-config" | "query-failed";
   diagnostics?: {
+    ranking?: string;
+    candidateK?: number;
+    rerankerStatus?: "disabled" | "applied" | "fallback";
     requestedK: number;
     decision: string;
     qualifyingCount: number;

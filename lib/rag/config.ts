@@ -1,4 +1,7 @@
 import { S3VectorsClient } from "@aws-sdk/client-s3vectors";
+import type { RagRuntimeSettings } from "@/lib/content/types";
+import { isRankingStrategy } from "./ranking";
+import { boundedInteger } from "./policy";
 
 const DEFAULT_EMBEDDING_DIMENSIONS = 1_024;
 
@@ -52,4 +55,20 @@ export function createS3VectorsClient() {
       ? { credentials: { accessKeyId, secretAccessKey } }
       : {}),
   });
+}
+
+export function effectiveRagSettings(saved?: RagRuntimeSettings | null) {
+  const env = getRagConfig();
+  const envRanking = process.env.RAG_RANKING;
+  return {
+    enabled: saved?.enabled ?? env.enabled,
+    topK: boundedInteger(saved?.topK, env.topK, 1, 10),
+    maxDistance: Number.isFinite(saved?.maxDistance) ? Math.min(2, Math.max(0, saved!.maxDistance)) : env.maxDistance,
+    strategy: saved?.strategy ?? env.strategy,
+    adaptiveMaxK: boundedInteger(saved?.adaptiveMaxK, env.adaptiveMaxK, 1, 10),
+    contextTokenBudget: boundedInteger(saved?.contextTokenBudget, env.contextTokenBudget, 1000, 32000),
+    ranking: isRankingStrategy(saved?.ranking) ? saved.ranking : isRankingStrategy(envRanking) ? envRanking : "legacy" as const,
+    candidateK: boundedInteger(saved?.candidateK, 30, 10, 100),
+    focusedQuery: saved?.focusedQuery ?? process.env.RAG_FOCUSED_QUERY === "true",
+  };
 }

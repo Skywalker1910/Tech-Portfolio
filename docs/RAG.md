@@ -169,6 +169,8 @@ Creation-time permissions—`CreateVectorBucket`, `GetVectorBucket`, `CreateInde
 
 I preserve the original 83-case regression set and add 12 development plus 12 held-out cases. My comparison harness evaluates fixed 4/6/8 and optional adaptive retrieval without silently changing Hit@3. My [evaluation protocol](RAG_EVALUATION.md) explains the precise legacy predicate, category metrics, corpus isolation, live comparisons, budgeted opt-in generation/judging, and human-review rubric. My [offline comparison results](RAG_EVALUATION_RESULTS.md) support retaining fixed 4/0.65 pending approved live answer evaluation.
 
+The [private evidence and ranking benchmark](RAG_EVIDENCE_BENCHMARK.md) extends this with a reviewed corpus, graded passage judgments, query-family splits, paired confidence intervals, and local cross-encoder comparisons.
+
 My original regression set contains 83 representative questions spanning career and availability, professional experience, research, education, projects, live applications and model repositories, skills, contact information, and social or source-code discovery. The question set tests retrieval behavior; it does not add knowledge by itself. My knowledge grows when verified source content is added to the corpus and reindexed.
 
 My legacy local and live-hybrid evaluations report:

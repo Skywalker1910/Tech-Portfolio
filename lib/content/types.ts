@@ -76,5 +76,8 @@ export type RagRuntimeSettings = {
   strategy?: "fixed" | "adaptive";
   adaptiveMaxK?: number;
   contextTokenBudget?: number;
+  ranking?: import("../rag/ranking").RankingStrategy;
+  candidateK?: number;
+  focusedQuery?: boolean;
   updatedAt?: string;
 };
