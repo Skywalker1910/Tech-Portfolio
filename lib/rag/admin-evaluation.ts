@@ -3,22 +3,33 @@ import OpenAI from "openai";
 import cases from "@/evals/rag-development.json";
 import { buildPortfolioContext } from "@/lib/portfolio-context";
 import { buildCurrentPortfolioChunks } from "./live-knowledge";
-import { getEmbeddingConfig } from "./config";
+import { effectiveRagSettings, getEmbeddingConfig, getRagConfig } from "./config";
+import { getRagRuntimeSettings } from "@/lib/content/repository";
 import { verifyEvaluationIndex } from "./evaluation-live";
 import { EVALUATION_PRICING, evaluationPrice, priceNanoUsd } from "./evaluation-pricing";
 import { evidenceCoverage, evidenceRedundancy, legacyHit, PaidBudget, type EvalCase } from "./evaluation";
-import { retrievalDecision, retrievalQuery } from "./policy";
+import { focusedRetrievalQuery, retrievalDecision, retrievalQuery } from "./policy";
+import { retrievalMetrics, type Qrel } from "./quality-metrics";
 import { retrieveFromS3Vectors, retrievePortfolioContext } from "./retrieval";
 import type { PortfolioChunk, RetrievedChunk } from "./types";
 
 export const ADMIN_EVALUATION_CASES = ["dev-paraphrase-movies", "dev-career", "dev-followup-movie", "dev-missing-salary", "dev-ambiguous-it"] as const;
-export type AdminEvaluationPreset = "retrieval" | "answers";
+export type AdminEvaluationPreset = "published" | "retrieval" | "answers";
+const PUBLISH_CHECKS = [
+  { id:"publish-credit-validation", question:"Did Aditya train AT&T's credit model or validate its decisions?", document:"experience-amdocs-test-engineer", section:"Credit Decisioning Validation" },
+  { id:"publish-grading-pipeline", question:"How does nbgrader restore hidden tests, grade submissions and provide feedback?", document:"experience-clemson-graduate-hourly", section:"Grading Pipeline & Reporting" },
+  { id:"publish-research-status", question:"Is Silicon Society complete and has SilicoSocBench produced verified scores?", document:"experience-clemson-volunteer-researcher", section:"Research status and limitations" },
+  { id:"publish-movie-ranking", question:"Did lower RMSE lead to better top-ten movie recommendations?", document:"project-movie-recommendation", section:"Ranking versus rating error" },
+  { id:"publish-rolepilot-scope", question:"Does RolePilot submit my job applications or call an AI model?", document:"project-rolepilot", section:"Privacy and scope" },
+] as const;
 export type AdminEvaluationRow = {
   caseId:string; category:string; policy:string; mode:string; requestedK:number; hit:boolean|null;
   independentHitAt3:boolean|null; sourceIds:string[]; retrievalMs:number; qualifyingCount:number;
   duplicatesRemoved:number; contextTokenUpperBound:number; redundancy:number;
   termCoverage:number|null; routeCoverage:number|null; fallbackReason:string|null;
   semanticRequestReused:boolean;
+  rankingMetrics?:ReturnType<typeof retrievalMetrics>;
+  rerankerStatus?:string;
   answer?:{ text:string; completed:boolean; inputTokens:number|null; outputTokens:number|null; latencyMs:number; standardRateCostUsd:number|null };
 };
 export type AdminEvaluationReport = {
@@ -26,6 +37,7 @@ export type AdminEvaluationReport = {
   corpusHash:string; corpusChunks:number; indexVerified:boolean; rows:AdminEvaluationRow[];
   approvedMaximumUsd:number; reservedMaximumUsd:number; paidCalls:number; elapsedMs:number; stopReason:string|null;
   humanReview:"not-reviewed";
+  publication?:{ index:string; ranking:string; semanticEnabled:boolean; fixtures:number; skipped:number };
   configuration:{generationModel:string;embeddingModel:string;maxDistance:number;contextTokenBudget:number;generationOutputLimit:number};
 };
 export function evaluationPlan(preset:AdminEvaluationPreset) {
@@ -40,7 +52,9 @@ export function evaluationPlan(preset:AdminEvaluationPreset) {
   return { preset, model, embeddingModel, prices, available, budgetUsd:.05, topK:[4,6,8], independentHitK:3,
     maxDistance:.65, contextTokenBudget:12000, maximumCalls:12, maximumDurationMs:20000,
     dryRun:true, caseIds:ADMIN_EVALUATION_CASES, generationOutputLimit:500,
-    limitation:"Small development smoke test, not the held-out suite. Answers require human rubric review. Budget/time limits can stop a comparison early." };
+    limitation:preset==="published"
+      ? "Checks the active index before and after running up to five source-labeled questions with saved retrieval settings. No answers are generated."
+      : "Small development smoke test. Answers require human rubric review. Budget and time limits can end a run early." };
 }
 
 type Dependencies = {
@@ -49,6 +63,7 @@ type Dependencies = {
   search:(query:string,k:number,distance:number,signal:AbortSignal)=>Promise<RetrievedChunk[]>;
   client:OpenAI;
   pricingNow?:number;
+  runtime?:()=>Promise<ReturnType<typeof effectiveRagSettings>>;
 };
 export async function runAdminEvaluation(preset:AdminEvaluationPreset, caseId:string, injected?:Dependencies):Promise<AdminEvaluationReport> {
   if (!(ADMIN_EVALUATION_CASES as readonly string[]).includes(caseId)) throw new Error("Unknown evaluation fixture");
@@ -68,10 +83,50 @@ export async function runAdminEvaluation(preset:AdminEvaluationPreset, caseId:st
     const corpus = await deps.corpus(); signal.throwIfAborted();
     report.corpusHash = createHash("sha256").update(JSON.stringify(corpus)).digest("hex"); report.corpusChunks=corpus.length;
     await deps.verify(corpus,signal);
+    if (preset === "published") {
+      const settings = await (deps.runtime?.() ?? getRagRuntimeSettings().then(effectiveRagSettings));
+      report.publication = {index:getRagConfig().indexName,ranking:settings.ranking,semanticEnabled:settings.enabled && settings.ranking!=="bm25",fixtures:PUBLISH_CHECKS.length,skipped:0};
+      report.configuration.maxDistance = settings.maxDistance;
+      report.configuration.contextTokenBudget = settings.contextTokenBudget;
+      for (const fixture of PUBLISH_CHECKS) {
+        signal.throwIfAborted();
+        const qrels:Qrel[] = corpus.filter(chunk=>chunk.documentId===fixture.document && chunk.section.includes(fixture.section))
+          .map(chunk=>({id:chunk.id,grade:3}));
+        if (!qrels.length) {
+          report.publication.skipped++;
+          continue;
+        }
+        const result = await retrievePortfolioContext(fixture.question,{
+          corpus, mode:settings.enabled?"auto":"local", settings, ranking:settings.ranking,
+          semanticSearch:async(query,k,distance)=>{
+            budget.reserve(query,0,embeddingPrice);
+            return deps.search(query,k,distance,signal);
+          },
+        });
+        if ((report.publication.semanticEnabled && result.mode!=="s3-vectors") || result.diagnostics?.rerankerStatus==="fallback") {
+          throw new Error("Requested retrieval settings could not be evaluated");
+        }
+        const requestedK = result.diagnostics!.requestedK;
+        const sourceIds = result.chunks.map(c=>c.id);
+        const rankingMetrics = retrievalMetrics(sourceIds,qrels,requestedK);
+        report.rows.push({
+          caseId:fixture.id,category:"published",policy:settings.ranking,mode:result.mode,requestedK,
+          hit:Boolean(rankingMetrics.hit),independentHitAt3:null,sourceIds,retrievalMs:result.durationMs,
+          qualifyingCount:result.diagnostics!.qualifyingCount,duplicatesRemoved:result.diagnostics!.duplicatesRemoved,
+          contextTokenUpperBound:result.diagnostics!.contextTokenUpperBound,redundancy:evidenceRedundancy(result.chunks),
+          termCoverage:null,routeCoverage:null,fallbackReason:result.fallbackReason??null,
+          semanticRequestReused:false, rankingMetrics, rerankerStatus:result.diagnostics?.rerankerStatus,
+        });
+      }
+      await deps.verify(corpus,signal);
+      report.indexVerified = true;
+      if (!report.rows.length) throw new Error("No published evaluation fixtures match the current corpus");
+      report.state = "complete";
+    } else {
     const fixtures = (cases as EvalCase[]).filter(c=>preset === "answers" ? c.id===caseId : ["dev-paraphrase-movies","dev-career","dev-followup-movie"].includes(c.id!));
     for (const fixture of fixtures) {
       const messages = [...(fixture.history ?? []), { role:"user" as const, content:fixture.question }];
-      const query = retrievalQuery(messages);
+      const query = (process.env.RAG_FOCUSED_QUERY==="true" ? focusedRetrievalQuery : retrievalQuery)(messages);
       const cache = new Map<number,RetrievedChunk[]>();
       const search = async (q:string,k:number,d:number) => {
         signal.throwIfAborted();
@@ -79,7 +134,7 @@ export async function runAdminEvaluation(preset:AdminEvaluationPreset, caseId:st
         return cache.get(k)!;
       };
       for (const mode of (preset === "answers" ? ["auto"] : ["local","semantic","auto"]) as Array<"auto"|"local"|"semantic">) {
-        const retrieve = (k:number,strategy:"fixed"|"adaptive"="fixed")=>retrievePortfolioContext(query,{ mode, corpus,
+        const retrieve = (k:number,strategy:"fixed"|"adaptive"="fixed")=>retrievePortfolioContext(query,{ mode, corpus, ranking:"legacy",
           settings:{ enabled:true, topK:k, strategy, adaptiveMaxK:8, contextTokenBudget:12000, maxDistance:.65 }, semanticSearch:search });
         const independent = await retrieve(3);
         if (mode !== "local" && independent.mode !== "s3-vectors") throw new Error("Semantic evaluation unavailable");
@@ -111,6 +166,7 @@ export async function runAdminEvaluation(preset:AdminEvaluationPreset, caseId:st
       }
     }
     await deps.verify(corpus,signal); report.indexVerified=true; report.state="complete";
+    }
   } catch (error) {
     // Never serialize SDK error payloads, prompts, keys or provider request bodies.
     const message=error instanceof Error ? error.message : "";

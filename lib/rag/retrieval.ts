@@ -1,12 +1,13 @@
 import { QueryVectorsCommand } from "@aws-sdk/client-s3vectors";
 import OpenAI from "openai";
 import { buildPortfolioChunks } from "./knowledge";
-import { createS3VectorsClient, getEmbeddingConfig, getRagConfig } from "./config";
+import { createS3VectorsClient, effectiveRagSettings, getEmbeddingConfig, getRagConfig } from "./config";
 import type { ChatSource, RetrievalResult, RetrievedChunk } from "./types";
 import { buildCurrentPortfolioChunks } from "./live-knowledge";
 import { getRagRuntimeSettings } from "@/lib/content/repository";
 import { budgetEvidence, qualifiesDistance, retrievalDecision, uniqueEvidence, type RetrievalPolicy } from "./policy";
 import type { PortfolioChunk } from "./types";
+import { bm25, configuredReranker, diversify, reciprocalRankFusion, validateRerank, type RankingStrategy, type Reranker } from "./ranking";
 
 const STOP_WORDS = new Set([
   "a", "about", "an", "and", "are", "as", "at", "be", "can", "did", "do", "does",
@@ -36,12 +37,15 @@ const QUERY_EXPANSIONS: Record<string, string[]> = {
 };
 
 export type RetrievalOptions = RetrievalPolicy & {
+  ranking?: RankingStrategy;
+  candidateK?: number;
+  reranker?: Reranker;
   mode?: "auto" | "local" | "s3" | "semantic";
   openai?: OpenAI;
   maxDistance?: number;
   // Injection isolates offline evaluation/tests from DynamoDB and paid services.
   corpus?: PortfolioChunk[];
-  settings?: RetrievalPolicy & { enabled?: boolean; maxDistance?: number };
+  settings?: RetrievalPolicy & { enabled?: boolean; maxDistance?: number; ranking?: RankingStrategy; candidateK?: number };
   semanticSearch?: (query: string, topK: number, maxDistance: number) => Promise<RetrievedChunk[]>;
 };
 
@@ -173,35 +177,60 @@ export async function retrievePortfolioContext(
   const maxDistance = options.maxDistance ?? runtime?.maxDistance ?? config.maxDistance;
   const liveChunks = options.corpus ?? (requestedMode === "local" ? buildPortfolioChunks() : await buildCurrentPortfolioChunks());
   const useS3 = requestedMode === "s3" || requestedMode === "semantic" || (requestedMode === "auto" && enabled);
+  const ranking = options.ranking ?? runtime?.ranking ?? effectiveRagSettings().ranking;
+  const candidateK = ranking === "legacy" ? topK : Math.min(100, Math.max(topK, Math.round(options.candidateK ?? runtime?.candidateK ?? 30) || 30));
+  let rerankerStatus: "disabled" | "applied" | "fallback" = "disabled";
+  const lexical = () => ranking === "legacy" ? retrieveLocally(query, liveChunks.length, liveChunks) : bm25(query, liveChunks, candidateK);
+  const rerank = async (candidates: RetrievedChunk[]) => {
+    if (ranking === "rrf-mmr") return diversify(candidates);
+    if (ranking !== "cross-encoder" || !candidates.length) return candidates;
+    try {
+      const result = await (options.reranker ?? configuredReranker)(query, candidates);
+      const checked = validateRerank(candidates, result.map(c => ({ id:c.id, score:c.score })));
+      rerankerStatus = "applied";
+      return checked;
+    } catch {
+      rerankerStatus = "fallback";
+      return candidates;
+    }
+  };
   const finish = (mode: RetrievalResult["mode"], candidates: RetrievedChunk[], fallbackReason?: RetrievalResult["fallbackReason"]): RetrievalResult => {
     const unique = uniqueEvidence(candidates);
     const budget = budgetEvidence(unique.slice(0, topK), policy.contextTokenBudget);
     return { mode, chunks:budget.chunks, durationMs:performance.now() - startedAt, fallbackReason,
-      diagnostics:{ requestedK:topK, decision:reason, qualifyingCount:candidates.length,
+      diagnostics:{ ranking, candidateK, rerankerStatus, requestedK:topK, decision:reason, qualifyingCount:candidates.length,
         duplicatesRemoved:candidates.length - unique.length, budgetDropped:Math.min(unique.length, topK) - budget.chunks.length,
         contextTokenUpperBound:budget.tokenUpperBound, contextTokenBudget:budget.budget } };
   };
 
-  if (!useS3) {
-    return finish("local-keyword", retrieveLocally(query, liveChunks.length, liveChunks), "disabled");
+  if (!useS3 || (ranking === "bm25" && requestedMode !== "semantic")) {
+    return finish("local-keyword", await rerank(lexical()), "disabled");
   }
 
   if (!options.semanticSearch && (!config.vectorBucketName || !process.env.OPENAI_API_KEY)) {
-    return finish("local-keyword", retrieveLocally(query, liveChunks.length, liveChunks), "missing-config");
+    return finish("local-keyword", await rerank(lexical()), "missing-config");
   }
 
   try {
     const search = options.semanticSearch ?? ((q: string, k: number, distance: number) => retrieveFromS3Vectors(q, options.openai ?? new OpenAI({ apiKey: process.env.OPENAI_API_KEY }), k, distance));
     const published = new Map(liveChunks.map(chunk => [chunk.id,chunk]));
-    const semanticChunks = (await search(query, topK, maxDistance)).filter(chunk =>
-      qualifiesDistance(chunk, maxDistance) && (requestedMode !== "auto" || published.get(chunk.id)?.content === chunk.content));
+    const semanticChunks = (await search(query, candidateK, maxDistance)).flatMap(chunk => {
+      if (!qualifiesDistance(chunk, maxDistance)) return [];
+      if (requestedMode !== "auto") return [chunk];
+      const approved = published.get(chunk.id);
+      return approved?.content === chunk.content ? [{ ...approved, distance: chunk.distance }] : [];
+    });
     // Hybrid retrieval keeps exact page/topic matches (for example, "projects")
     // alongside semantic S3 Vector matches instead of letting generic summaries crowd them out.
+    if (ranking !== "legacy") {
+      const candidates = requestedMode === "semantic" ? semanticChunks : reciprocalRankFusion([lexical(), semanticChunks]);
+      return finish("s3-vectors", await rerank(uniqueEvidence(candidates).slice(0, candidateK)));
+    }
     const lexicalChunks = requestedMode === "semantic" ? [] : retrieveLocally(query, Math.min(2, topK), liveChunks);
     return finish("s3-vectors", requestedMode === "semantic" ? semanticChunks : [...lexicalChunks, ...semanticChunks]);
   } catch {
     console.error("[portfolio-rag] S3 Vectors query failed; using local retrieval.");
-    return finish("local-keyword", retrieveLocally(query, liveChunks.length, liveChunks), "query-failed");
+    return finish("local-keyword", await rerank(lexical()), "query-failed");
   }
 }
 

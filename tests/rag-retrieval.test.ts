@@ -13,14 +13,15 @@ import { DEFAULT_EXPERIENCE } from "../lib/content/defaults";
 import original from "../evals/rag-cases.json";
 import development from "../evals/rag-development.json";
 import heldout from "../evals/rag-heldout.json";
-import { dollarLimit, evaluationPrice, priceNanoUsd } from "../lib/rag/evaluation-pricing";
+import { dollarLimit, EVALUATION_PRICING, evaluationPrice, priceNanoUsd } from "../lib/rag/evaluation-pricing";
 import { RESEARCH_EXPERIENCE, researchKnowledgeSections } from "../lib/content/research";
 
 const chunk = (id:string, content = `Python evidence ${id}`, distance = .2): RetrievedChunk => ({ id, content, distance,
   documentId:id, title:"Python", section:"Overview", href:"/projects", searchText:`Python Overview ${content}` });
 const corpus = Array.from({length:12},(_,i)=>chunk(String(i)));
 const options = { corpus, settings:{ enabled:true }, maxDistance:.65 };
-const verifiedPrice = (model:string) => evaluationPrice(model,Date.parse("2026-09-30"));
+const verificationTime = Date.parse(EVALUATION_PRICING["gpt-5.6-terra"].verifiedAt);
+const verifiedPrice = (model:string) => evaluationPrice(model,verificationTime);
 
 test("fixed is default; limit 4/6/8 is an upper bound, never fill empty matches", async () => {
   for (const topK of [4,6,8]) {
@@ -139,7 +140,7 @@ test("five-cent run cap reserves worst-case model cost before any request", () =
   assert.throws(()=>new PaidBudget(10,100000,.051),/at most/);
   assert.throws(()=>new PaidBudget(10,100000,0),/positive/);
   assert.throws(()=>evaluationPrice("unknown-model"),/Unverified/);
-  assert.throws(()=>evaluationPrice("gpt-5.6-terra",Date.parse("2026-10-09")),/older than seven days/);
+  assert.throws(()=>evaluationPrice("gpt-5.6-terra",verificationTime+8*86400000),/older than seven days/);
   assert.equal(priceNanoUsd(1000000,0,verifiedPrice("text-embedding-3-small")),20000000);
   assert.equal(priceNanoUsd(1000000,1000000,price),14000000000);
 });

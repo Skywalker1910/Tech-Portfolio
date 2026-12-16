@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
     }));
   },
   outputFileTracingIncludes:{"/api/*":["./.geoip/*.bin.br"]},
+  outputFileTracingExcludes:{"/*":["./private/**/*"]},
   images: {
     remotePatterns: [
       {

@@ -31,6 +31,15 @@ export function retrievalQuery(messages: Array<{ role: string; content: string }
   return messages.filter(message => message.role === "user").slice(-2).map(message => message.content).join("\n");
 }
 
+/** Keep explicit topic changes focused; use prior user context only for follow-ups. */
+export function focusedRetrievalQuery(messages: Array<{ role: string; content: string }>) {
+  const users = messages.filter(m=>m.role === "user");
+  const latest = users.at(-1)?.content ?? "";
+  const namedTopic = /\b(amdocs|at&t|clemson|graduate|silicon|silicosocbench|meridian|movie|recommendation|transformer|rolepilot|neural log|fifa|skynet|license plate|education|degree|resume|contact|linkedin)\b/i.test(latest);
+  const followup = /\b(it|that|those|these|there|they|them|this project|which tool|how much|what about)\b/i.test(latest);
+  return !namedTopic && followup && users.length > 1 ? `${users.at(-2)!.content}\n${latest}` : latest;
+}
+
 export function qualifiesDistance(chunk: RetrievedChunk, maximum: number) {
   return typeof chunk.distance === "number" && Number.isFinite(chunk.distance) && chunk.distance <= maximum;
 }

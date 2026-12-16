@@ -5,6 +5,7 @@ import { listContent } from "@/lib/content/repository";
 import type { ExperienceContent, ProjectContent } from "@/lib/content/types";
 import { buildChunksFromDocuments, PORTFOLIO_DOCUMENTS } from "./knowledge";
 import type { KnowledgeDocument } from "./types";
+import { configuredPrivateDocuments } from "./private-corpus";
 
 function projectDocument(project: ProjectContent): KnowledgeDocument {
   const links = [
@@ -45,6 +46,10 @@ export function experienceDocument(item: ExperienceContent): KnowledgeDocument {
 }
 
 export async function buildCurrentPortfolioChunks() {
+  const privateDocuments = await configuredPrivateDocuments();
+  // An explicitly mounted and hash-approved corpus is the complete snapshot.
+  // Do not merge it with older static/live copies of the same facts.
+  if (privateDocuments.length) return buildChunksFromDocuments(privateDocuments);
   const [projects, experience] = await Promise.all([listContent("projects"), listContent("experience")]);
   const staticDocuments = PORTFOLIO_DOCUMENTS.filter((document) => document.id !== "projects" && document.id !== "experience");
   const projectReference = PORTFOLIO_DOCUMENTS.find((document) => document.id === "projects");

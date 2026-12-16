@@ -7,7 +7,9 @@ import { getAnalyticsContext, recordChatUsage, type AnalyticsClientHints, type C
 import { volatileRequestKey } from "@/lib/request-rate-limit";
 import { promptReviewAllowed, recordPromptForReview } from "@/lib/chat-review";
 import { resolveAnalyticsLocation } from "@/lib/analytics-location";
-import { retrievalQuery } from "@/lib/rag/policy";
+import { focusedRetrievalQuery, retrievalQuery } from "@/lib/rag/policy";
+import { getRagRuntimeSettings } from "@/lib/content/repository";
+import { effectiveRagSettings } from "@/lib/rag/config";
 import { RESUME_URL } from "@/lib/resume-config";
 import { reserveRequest } from "@/lib/request-quota";
 import { bindId, browserBinding } from "@/lib/analytics-binding";
@@ -237,7 +239,9 @@ export async function POST(req: NextRequest) {
 
   try {
     const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-    const retrieval = await retrievePortfolioContext(retrievalQuery(conversation), { openai });
+    const settings = effectiveRagSettings(await getRagRuntimeSettings());
+    const makeQuery = settings.focusedQuery ? focusedRetrievalQuery : retrievalQuery;
+    const retrieval = await retrievePortfolioContext(makeQuery(conversation), { openai, settings });
     retrievalMode = retrieval.mode;
     retrievalFallback = Boolean(retrieval.fallbackReason);
     const response = await openai.responses.create({
