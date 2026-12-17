@@ -40,7 +40,8 @@ export async function PATCH(req: NextRequest) {
   if (!body || typeof body.enabled!=="boolean" || !["fixed","adaptive"].includes(body.strategy) ||
     !Number.isFinite(body.maxDistance) || body.maxDistance < 0 || body.maxDistance > 2 ||
     (body.ranking!==undefined&&!isRankingStrategy(body.ranking)) ||
-    (body.focusedQuery!==undefined&&typeof body.focusedQuery!=="boolean")) return NextResponse.json({error:"Invalid retrieval settings."},{status:400});
+    (body.focusedQuery!==undefined&&typeof body.focusedQuery!=="boolean") ||
+    (body.intentRouting!==undefined&&typeof body.intentRouting!=="boolean")) return NextResponse.json({error:"Invalid retrieval settings."},{status:400});
   try {
     const current=effectiveRagSettings(await getRagRuntimeSettings());
     const ranking=body.ranking ?? current.ranking;
@@ -48,7 +49,8 @@ export async function PATCH(req: NextRequest) {
     await saveRagRuntimeSettings({ enabled:body.enabled, topK:boundedInteger(body.topK,current.topK,1,10), maxDistance:body.maxDistance,
       strategy:body.strategy, adaptiveMaxK:boundedInteger(body.adaptiveMaxK,current.adaptiveMaxK,1,10),
       contextTokenBudget:boundedInteger(body.contextTokenBudget,current.contextTokenBudget,1000,32000),
-      ranking,candidateK:boundedInteger(body.candidateK,current.candidateK,10,100),focusedQuery:body.focusedQuery??current.focusedQuery });
+      ranking,candidateK:boundedInteger(body.candidateK,current.candidateK,10,100),focusedQuery:body.focusedQuery??current.focusedQuery,
+      intentRouting:body.intentRouting??current.intentRouting });
     return NextResponse.json({saved:true});
   }
   catch (error) { console.error("[rag admin] Settings save failed", error); return NextResponse.json({ error:"Could not save settings. Provision the portfolio table first." }, { status:503 }); }

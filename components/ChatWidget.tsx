@@ -7,6 +7,7 @@ import { X, Bot, Sparkles, ExternalLink, ChevronDown, ArrowLeft, BookOpen, Downl
 import AiInput from "./AiInput";
 import BB8ChatDroid from "./BB8ChatDroid";
 import { CONTACT_DRAFT_KEY, isBB8Action, type BB8Action } from "@/lib/bb8-actions";
+import { CHAT_MAX_USER_CHARS, prepareChatHistory } from "@/lib/chat-history";
 import {
   BB8_CHAT_SESSION_KEY,
   ANALYTICS_CONSENT_VERSION,
@@ -215,7 +216,7 @@ export default function ChatWidget({ hideButton, fullPage = false }: ChatWidgetP
 
   async function send(q: string) {
     const text = q.trim();
-    if (!text || loading) return;
+    if (!text || loading || text.length > CHAT_MAX_USER_CHARS) return;
     if (model === "bb8") {
       setMsgs(m => [...m,
         { role: "user", text },
@@ -224,8 +225,7 @@ export default function ChatWidget({ hideButton, fullPage = false }: ChatWidgetP
       return;
     }
     const nextMsgs = [...msgs, { role: "user" as const, text }];
-    // A compact three-turn window keeps replies focused while the full transcript remains visible.
-    const conversation = nextMsgs.slice(-6);
+    const conversation = prepareChatHistory(nextMsgs.map(({ role, text: content }) => ({ role, content })));
     setMsgs(nextMsgs);
     setLoading(true);
     try {
@@ -233,7 +233,7 @@ export default function ChatWidget({ hideButton, fullPage = false }: ChatWidgetP
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          messages: conversation.map(({ role, text: content }) => ({ role, content })),
+          messages: conversation,
           telemetry: chatTelemetryContext(),
           promptReviewConsentVersion: chatTelemetryContext() ? ANALYTICS_CONSENT_VERSION : null,
           client: chatClientHints(),
@@ -567,6 +567,7 @@ export default function ChatWidget({ hideButton, fullPage = false }: ChatWidgetP
                 backgroundColor="var(--surface)"
                 animationStyle="orbit"
                 rows={1}
+                maxLength={CHAT_MAX_USER_CHARS}
               />
             </div>
           </motion.div>

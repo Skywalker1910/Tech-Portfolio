@@ -26,6 +26,10 @@ export default function RagEvaluationPanel({disabled,onBusy}:{disabled:boolean;o
     }catch{setMessage("Could not load evaluation status.");}
   }
   const scored=report?.rows.filter(row=>row.rankingMetrics)??[];
+  const intentRows=report?.intentRows??[];
+  const intentScored=intentRows.filter(row=>row.metrics);
+  const intentAverage=(key:"precision"|"recall"|"f1")=>intentScored.length
+    ? (intentScored.reduce((sum,row)=>sum+(row.metrics?.[key]??0),0)/intentScored.length).toFixed(3):"—";
   const average=(key:"ndcg"|"recall"|"reciprocalRank")=>scored.length
     ? (scored.reduce((sum,row)=>sum+(row.rankingMetrics?.[key]??0),0)/scored.length).toFixed(3) : "Unavailable";
   return <section id="rag-evaluation" className="mt-6 scroll-mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
@@ -33,9 +37,9 @@ export default function RagEvaluationPanel({disabled,onBusy}:{disabled:boolean;o
     <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">Run a retrieval check after publishing. Each approved run reserves up to $0.05 for OpenAI API usage.</p>
     <div className="mt-4 flex flex-wrap items-center gap-3">
       <select aria-label="Evaluation preset" disabled={busy||disabled} value={preset} onChange={e=>{setPreset(e.target.value);setPlan(null);setApproved(false);setReport(null);}} className="max-w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2 text-sm">
-        <option value="published">Post-publish retrieval check</option><option value="retrieval">Compare evidence limits</option><option value="answers">Compare generated answers</option>
+        <option value="published">Post-publish retrieval check</option><option value="intents">Intent and catalog coverage</option><option value="retrieval">Compare evidence limits</option><option value="answers">Compare generated answers</option>
       </select>
-      <RagHelp label="Evaluation preset">Post-publish checks your current settings against evidence in the active index. Evidence comparison tests fixed and adaptive limits. Answer comparison generates responses for one question so you can review their claims.</RagHelp>
+      <RagHelp label="Evaluation preset">Post-publish checks your current settings against evidence in the active index. Intent and catalog coverage checks full and filtered inventories, details, comparisons, and follow-ups. Evidence comparison tests fixed and adaptive limits. Answer comparison generates responses for one question so you can review their claims.</RagHelp>
       {preset==="answers"&&<select aria-label="Synthetic question" value={caseId} disabled={busy||disabled} onChange={e=>{setCaseId(e.target.value);setPlan(null);setApproved(false);}} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2 text-sm">
         <option value="dev-followup-movie">Follow-up: movie demo</option><option value="dev-career">Career summary</option><option value="dev-paraphrase-movies">Movie architecture paraphrase</option><option value="dev-missing-salary">Missing salary: refusal</option><option value="dev-ambiguous-it">Ambiguous: clarification</option>
       </select>}
@@ -47,7 +51,7 @@ export default function RagEvaluationPanel({disabled,onBusy}:{disabled:boolean;o
     </div>
     {plan&&<div className="mt-4 space-y-3 text-xs">
       <p>{plan.limitation}</p>
-      {preset!=="published"&&<p>Tests fixed 4, 6 and 8 passages plus adaptive retrieval, with a 0.65 distance cutoff and a 12,000-unit context budget. Cached retrieval timings are marked in the results.</p>}
+      {(preset==="retrieval"||preset==="answers")&&<p>Tests fixed 4, 6 and 8 passages plus adaptive retrieval, with a 0.65 distance cutoff and a 12,000-unit context budget. Cached retrieval timings are marked in the results.</p>}
       {plan.prices.map(price=><p key={price.model}>{price.model}: ${price.inputPerMillion ?? "unverified"} input / ${price.outputPerMillion ?? "unverified"} output per million tokens. {price.reservationInputPerMillion&&<>Reservation input ceiling: ${price.reservationInputPerMillion} (cache-write surcharge included). </>}Verified {price.verifiedAt ?? "never"}. {price.source&&<a className="text-orange-500 underline" href={price.source} target="_blank" rel="noreferrer">Official rates</a>}</p>)}
       {!plan.available&&<p className="text-orange-500">Paid execution disabled: check API configuration and refresh rate verification (expires after seven days).</p>}
       <label className="flex gap-2"><input type="checkbox" checked={approved} onChange={e=>setApproved(e.target.checked)} className="accent-orange-500"/> I approve one paid run with an OpenAI reservation cap of $0.05. A partial/failed run can still cost money.</label>
@@ -58,14 +62,24 @@ export default function RagEvaluationPanel({disabled,onBusy}:{disabled:boolean;o
     {report&&<div className="mt-5 text-xs">
       <p className="font-semibold">{report.state} · {report.paidCalls} paid requests · ${report.reservedMaximumUsd.toFixed(6)} reserved upper bound · {(report.elapsedMs/1000).toFixed(1)}s</p>
       <p className="mt-2 text-[var(--muted)]">{report.corpusChunks} published chunks · pre/post index verification: {report.indexVerified?"passed":"not completed"}. {report.stopReason}</p>
-      {report.publication&&<div className="mt-3 rounded-lg border border-[var(--border)] p-3">
+      {report.publication&&report.preset!=="intents"&&<div className="mt-3 rounded-lg border border-[var(--border)] p-3">
         <p>{report.publication.index} · {report.publication.ranking} · {scored.length} scored · {report.publication.skipped} unmatched fixtures</p>
         <p className="mt-2 font-medium">Mean nDCG {average("ndcg")} · Recall {average("recall")} · MRR {average("reciprocalRank")}</p>
         <p className="mt-1 text-[var(--muted)]">nDCG rewards early relevant passages, recall measures labeled evidence found, and MRR tracks the first relevant rank.</p>
       </div>}
+      {report.preset==="intents"&&<div className="mt-3 space-y-3">
+        <div className="rounded-lg border border-[var(--border)] p-3">
+          <p className="font-semibold">{intentRows.filter(row=>row.pass).length}/{intentRows.length} checks passed · {intentRows.filter(row=>row.intentCorrect).length}/{intentRows.length} intents correct</p>
+          <p className="mt-2">Entity precision {intentAverage("precision")} · Recall {intentAverage("recall")} · F1 {intentAverage("f1")}</p>
+          <p className="mt-1 text-[var(--muted)]">Entity coverage compares the selected projects and roles with the expected IDs. Catalog lists are also checked against the delivered text. These tests evaluate routing and evidence selection.</p>
+        </div>
+        <div className="overflow-x-auto"><table className="w-full text-left"><thead><tr>{["Question family","Expected / actual intent","Entities","Recall / F1","Check","Latency"].map(h=><th key={h} className="border-b border-[var(--border)] p-2">{h}</th>)}</tr></thead>
+          <tbody>{intentRows.map(row=><tr key={row.id}><td className="p-2">{row.family}<br/>{row.id}</td><td className="p-2">{row.expected} / {row.intent}</td><td className="p-2">{row.selectedCount} / {row.expectedCount??"—"}</td><td className="p-2">{row.metrics?row.metrics.recall.toFixed(2)+" / "+row.metrics.f1.toFixed(2):"—"}</td><td className={`p-2 ${row.pass?"text-emerald-500":"text-orange-500"}`}>{row.pass?"Pass":"Review"}{!row.valid&&" · stale labels"}</td><td className="p-2">{Math.round(row.durationMs)}ms</td></tr>)}</tbody>
+        </table></div>
+      </div>}
       {report.preset==="answers"&&<p className="mt-2">Review the answers for factual accuracy, grounding, completeness, relevance, and appropriate refusal.</p>}
-      <div className="mt-3 overflow-x-auto"><table className="w-full text-left"><thead><tr>{["Fixture / mode","Policy","Hit@3 / at K","Kept / candidates","Duplicates","Coverage","Retrieval"].map(h=><th className="border-b border-[var(--border)] p-2" key={h}>{h}</th>)}</tr></thead>
-        <tbody>{report.rows.map((row,i)=><tr key={i}><td className="p-2">{row.caseId}<br/>{row.mode}</td><td className="p-2">{row.policy}</td><td className="p-2">{row.independentHitAt3===null?"N/A":String(row.independentHitAt3)} / {row.hit===null?"N/A":String(row.hit)}</td><td className="p-2">{row.sourceIds.length} / {row.qualifyingCount}</td><td className="p-2">{row.duplicatesRemoved}</td><td className="p-2">{row.termCoverage===null?"N/A":`${Math.round(row.termCoverage*100)}%`}</td><td className="p-2">{Math.round(row.retrievalMs)}ms {row.semanticRequestReused&&"(cached)"}</td></tr>)}</tbody></table></div>
+      {report.rows.length>0&&<div className="mt-3 overflow-x-auto"><table className="w-full text-left"><thead><tr>{["Fixture / mode","Policy","Hit@3 / at K","Kept / candidates","Duplicates","Coverage","Retrieval"].map(h=><th className="border-b border-[var(--border)] p-2" key={h}>{h}</th>)}</tr></thead>
+        <tbody>{report.rows.map((row,i)=><tr key={i}><td className="p-2">{row.caseId}<br/>{row.mode}</td><td className="p-2">{row.policy}</td><td className="p-2">{row.independentHitAt3===null?"N/A":String(row.independentHitAt3)} / {row.hit===null?"N/A":String(row.hit)}</td><td className="p-2">{row.sourceIds.length} / {row.qualifyingCount}</td><td className="p-2">{row.duplicatesRemoved}</td><td className="p-2">{row.termCoverage===null?"N/A":`${Math.round(row.termCoverage*100)}%`}</td><td className="p-2">{Math.round(row.retrievalMs)}ms {row.semanticRequestReused&&"(cached)"}</td></tr>)}</tbody></table></div>}
       {report.rows.filter(row=>row.answer?.text).map((row,i)=><div key={i} className="mt-4 rounded-lg border border-[var(--border)] p-3"><p className="font-semibold">{row.caseId} · {row.policy} · {row.answer!.completed?"completed":"truncated/incomplete"} · {row.answer!.inputTokens ?? "?"} input / {row.answer!.outputTokens ?? "?"} output tokens · {Math.round(row.answer!.latencyMs)}ms</p><p className="mt-2 whitespace-pre-wrap leading-relaxed">{row.answer!.text}</p></div>)}
     </div>}
   </section>;

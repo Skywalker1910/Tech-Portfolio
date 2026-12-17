@@ -50,7 +50,7 @@ export async function getRagRuntimeSettings(): Promise<RagRuntimeSettings | null
     if (!result.Item) return null;
     return { enabled:Boolean(result.Item.enabled), topK:Number(result.Item.topK), maxDistance:Number(result.Item.maxDistance), updatedAt:result.Item.updatedAt,
       strategy:result.Item.strategy === "adaptive" ? "adaptive" : "fixed", adaptiveMaxK:result.Item.adaptiveMaxK, contextTokenBudget:result.Item.contextTokenBudget,
-      ranking:result.Item.ranking,candidateK:result.Item.candidateK,focusedQuery:result.Item.focusedQuery };
+      ranking:result.Item.ranking,candidateK:result.Item.candidateK,focusedQuery:result.Item.focusedQuery,intentRouting:result.Item.intentRouting };
   } catch (error) {
     if (!isMissingPortfolioTable(error)) console.error("[rag] Could not read runtime settings.", error);
     return null;

@@ -135,6 +135,33 @@ test("post-publish check verifies twice and scores current runtime settings agai
   assert.equal(report.rows[0].answer,undefined);
 });
 
+test("intent evaluation checks the published corpus twice and pays only for scoped detail searches",async()=>{
+  const project=(documentId:string,title:string,section:string)=>({...corpus[0],id:documentId+"-fixture",documentId,title,section,href:"/projects",content:`A project named ${title}.`,searchText:title});
+  const fixtures=[project("project-movie-recommendation","Movie Recommendation Engine","Data and models"),
+    project("project-rolepilot","RolePilot","Privacy and scope"),project("project-bb8-rag","BB-8 Co-Pilot","Overview"),
+    project("project-bb8-transformer","BB-8 Transformer","Identity and purpose")];
+  const scopes:string[][]=[];
+  let verified=0;
+  const report=await runAdminEvaluation("intents","dev-career",{
+    client:fixtureClient,pricingNow:Date.parse(EVALUATION_PRICING["text-embedding-3-small"].verifiedAt),
+    corpus:async()=>fixtures,verify:async()=>{verified++;},
+    runtime:async()=>({...effectiveRagSettings(),intentRouting:true,enabled:true,ranking:"legacy",topK:4}),
+    search:async(_query,_k,_distance,_signal,ids)=>{
+      assert.ok(ids?.length===1);
+      scopes.push(ids);
+      return fixtures.filter(chunk=>ids.includes(chunk.documentId)).map(chunk=>({...chunk,distance:.1}));
+    },
+  });
+  assert.equal(report.state,"complete");
+  assert.equal(verified,2);
+  assert.equal(report.intentRows?.length,8);
+  assert.equal(report.paidCalls,4);
+  assert.equal(scopes.length,4);
+  assert.ok(report.intentRows?.find(row=>row.id==="all-projects")?.pass);
+  assert.ok(report.intentRows?.find(row=>row.id==="compare-bb8")?.pass);
+  assert.equal(report.intentRows?.find(row=>row.id==="ai-projects")?.pass,false);
+});
+
 test("answer evaluation bounds spending and stores no answer text or provider errors",async()=>{
   let calls=0;
   const client={responses:{create:async()=>{calls++;return {output_text:"synthetic private answer",status:"completed",usage:{input_tokens:100,output_tokens:20}};}}} as unknown as OpenAI;

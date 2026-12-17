@@ -16,7 +16,7 @@ export async function POST(req:NextRequest) {
   const origin=req.headers.get("origin");
   if (origin && origin!==(process.env.ADMIN_ORIGIN || new URL(req.url).origin)) return json({error:"Cross-origin evaluation forbidden."},403);
   const body=await req.json().catch(()=>null);
-  if (!body || !["published","retrieval","answers"].includes(body.preset)) return json({error:"Choose a supported preset."},400);
+  if (!body || !["published","retrieval","answers","intents"].includes(body.preset)) return json({error:"Choose a supported preset."},400);
   const plan=evaluationPlan(body.preset);
   if (body.action==="dry-run") return json({plan}); // No AWS/OpenAI requests or writes.
   if (body.action!=="run" || body.approved!==true || body.budgetUsd!==.05 || body.priceRevision!==JSON.stringify(plan.prices)

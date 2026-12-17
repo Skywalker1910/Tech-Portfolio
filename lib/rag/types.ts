@@ -20,7 +20,7 @@ export type PortfolioChunk = {
   searchText: string;
 };
 
-export type RetrievalMode = "s3-vectors" | "local-keyword";
+export type RetrievalMode = "s3-vectors" | "local-keyword" | "catalog";
 
 export type RetrievedChunk = PortfolioChunk & {
   score?: number;
@@ -43,6 +43,7 @@ export type RetrievalResult = {
     budgetDropped: number;
     contextTokenUpperBound: number;
     contextTokenBudget: number;
+    intent?: "inventory" | "entity" | "comparison" | "clarify" | "general";
   };
 };
 

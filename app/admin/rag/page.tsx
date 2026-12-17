@@ -131,6 +131,9 @@ export default function RagControlPage(){
             <Setting id="rag-focused" label="Focused follow-up queries" help="Uses the latest question on an explicit topic change and includes the previous user question for likely follow-ups. Turning it off combines the last two user questions on every turn.">
               <input id="rag-focused" type="checkbox" checked={settings.focusedQuery} onChange={e=>update("focusedQuery",e.target.checked)} className="ml-1 h-4 w-4 accent-orange-500"/>
             </Setting>
+            <Setting id="rag-intent" label="Intent-aware retrieval" help="Answers inventory questions directly from the approved catalog. Technology filters select matching entries, specific questions search the named project or role, and comparisons retrieve evidence for each subject. Turning this off uses the standard ranked-passage pipeline for all questions.">
+              <input id="rag-intent" type="checkbox" checked={settings.intentRouting} onChange={e=>update("intentRouting",e.target.checked)} className="ml-1 h-4 w-4 accent-orange-500"/>
+            </Setting>
           </div>
         </fieldset>
         <div className="mt-5 flex items-center gap-1"><button disabled={blocked} onClick={()=>void execute("save")} className={`cta-primary ${buttonClass}`}><Save size={15}/> {busy==="save"?"Saving…":"Save settings"}</button><RagHelp label="Save settings">Stores the selected runtime settings in DynamoDB. Search requests use them immediately. The index and embedding model stay as deployed.</RagHelp></div>

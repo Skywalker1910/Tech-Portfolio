@@ -1,19 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
 import { buildPortfolioContext } from "@/lib/portfolio-context";
-import { getChatSources, retrievePortfolioContext } from "@/lib/rag/retrieval";
+import { getChatSources } from "@/lib/rag/retrieval";
 import type { BB8Action, PortfolioRoute } from "@/lib/bb8-actions";
 import { getAnalyticsContext, recordChatUsage, type AnalyticsClientHints, type ChatTokenUsage } from "@/lib/analytics";
 import { volatileRequestKey } from "@/lib/request-rate-limit";
 import { promptReviewAllowed, recordPromptForReview } from "@/lib/chat-review";
 import { resolveAnalyticsLocation } from "@/lib/analytics-location";
-import { focusedRetrievalQuery, retrievalQuery } from "@/lib/rag/policy";
+import { routePortfolioQuestion } from "@/lib/rag/router";
 import { getRagRuntimeSettings } from "@/lib/content/repository";
 import { effectiveRagSettings } from "@/lib/rag/config";
 import { RESUME_URL } from "@/lib/resume-config";
 import { reserveRequest } from "@/lib/request-quota";
 import { bindId, browserBinding } from "@/lib/analytics-binding";
 import { readBoundedBody } from "@/lib/bounded-request";
+import { CHAT_MAX_MESSAGES, CHAT_MAX_USER_CHARS, CHAT_MAX_ASSISTANT_CHARS, CHAT_MAX_HISTORY_CHARS, type ConversationMessage } from "@/lib/chat-history";
 
 export const dynamic = "force-dynamic";
 
@@ -21,14 +22,7 @@ export const dynamic = "force-dynamic";
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 const RATE_LIMIT = 20;       // max requests per window
 const RATE_WINDOW = 60_000;  // 1 minute
-const MAX_MESSAGES = 6;
-const MAX_TOTAL_CHARS = 5_000;
 const CHAT_MODEL = process.env.OPENAI_CHAT_MODEL ?? "gpt-5.6-terra";
-
-type ConversationMessage = {
-  role: "user" | "assistant";
-  content: string;
-};
 
 type ChatTelemetry = { visitorId:string; sessionId:string; chatSessionId:string; tier:"basic"|"enhanced" };
 
@@ -137,10 +131,10 @@ function parseMessages(body: unknown): ConversationMessage[] | null {
   // Keep the original single-message contract working for older clients.
   if (messages === undefined) {
     const content = typeof message === "string" ? message.trim() : "";
-    return content && content.length <= 1_000 ? [{ role: "user", content }] : null;
+    return content && content.length <= CHAT_MAX_USER_CHARS ? [{ role: "user", content }] : null;
   }
 
-  if (!Array.isArray(messages) || messages.length === 0 || messages.length > MAX_MESSAGES) {
+  if (!Array.isArray(messages) || messages.length === 0 || messages.length > CHAT_MAX_MESSAGES) {
     return null;
   }
 
@@ -154,11 +148,11 @@ function parseMessages(body: unknown): ConversationMessage[] | null {
     if (typeof rawContent !== "string") return null;
 
     const content = rawContent.trim();
-    const maxLength = role === "user" ? 1_000 : 2_000;
+    const maxLength = role === "user" ? CHAT_MAX_USER_CHARS : CHAT_MAX_ASSISTANT_CHARS;
     if (!content || content.length > maxLength) return null;
 
     totalChars += content.length;
-    if (totalChars > MAX_TOTAL_CHARS) return null;
+    if (totalChars > CHAT_MAX_HISTORY_CHARS) return null;
     conversation.push({ role, content });
   }
 
@@ -208,11 +202,12 @@ export async function POST(req: NextRequest) {
   const analyticsContext = telemetry ? getAnalyticsContext(req.headers, clientHints) : null;
   if (analyticsContext) analyticsContext.location = await resolveAnalyticsLocation(req.headers, analyticsContext.location);
   let retrievalMode: string | null = null;
+  let responseModel = CHAT_MODEL;
   let retrievalFallback = false;
 
   const trackUsage = async (input: { successful:boolean; usage?:ChatTokenUsage|null; actionType?:string|null }) => {
     if (reviewAllowed) {
-      try { await recordPromptForReview({prompt:conversation!.at(-1)!.content,successful:input.successful,model:CHAT_MODEL,retrievalMode,retrievalFallback}); }
+      try { await recordPromptForReview({prompt:conversation!.at(-1)!.content,successful:input.successful,model:responseModel,retrievalMode,retrievalFallback}); }
       catch { console.error("[/api/chat] Prompt review storage unavailable."); }
     }
     if (!telemetry || !analyticsContext) return;
@@ -223,7 +218,7 @@ export async function POST(req: NextRequest) {
         sessionId:telemetry.sessionId,
         chatSessionId:telemetry.chatSessionId,
         context:analyticsContext,
-        model:CHAT_MODEL,
+        model:responseModel,
         successful:input.successful,
         durationMs:Date.now() - startedAt,
         retrievalMode,
@@ -240,10 +235,23 @@ export async function POST(req: NextRequest) {
   try {
     const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
     const settings = effectiveRagSettings(await getRagRuntimeSettings());
-    const makeQuery = settings.focusedQuery ? focusedRetrievalQuery : retrievalQuery;
-    const retrieval = await retrievePortfolioContext(makeQuery(conversation), { openai, settings });
+    const routed = await routePortfolioQuestion(conversation,{openai,settings,intentRouting:settings.intentRouting,focusedQuery:settings.focusedQuery});
+    const retrieval = routed.retrieval;
     retrievalMode = retrieval.mode;
     retrievalFallback = Boolean(retrieval.fallbackReason);
+    const retrievalDetails = {
+      mode:retrieval.mode,intent:routed.intent.kind,matches:retrieval.chunks.length,
+      durationMs:Math.round(retrieval.durationMs),fallback:retrievalFallback,
+    };
+    if (routed.answer !== undefined) {
+      responseModel = "catalog";
+      const sources = getChatSources(retrieval.chunks).map(source => ({
+        ...source, title: source.href === "/projects" ? "Projects" : source.href === "/experience" ? "Professional Experience" : source.href === "/games" ? "Games" : source.title,
+        section: "Portfolio catalog",
+      }));
+      await trackUsage({successful:true,actionType:null});
+      return NextResponse.json({answer:routed.answer,action:null,sources,retrieval:retrievalDetails});
+    }
     const response = await openai.responses.create({
       model: CHAT_MODEL,
       instructions: buildPortfolioContext(retrieval),
@@ -297,12 +305,7 @@ export async function POST(req: NextRequest) {
       answer,
       action,
       sources: getChatSources(retrieval.chunks),
-      retrieval: {
-        mode: retrieval.mode,
-        matches: retrieval.chunks.length,
-        durationMs: Math.round(retrieval.durationMs),
-        fallback: Boolean(retrieval.fallbackReason),
-      },
+      retrieval:retrievalDetails,
     });
   } catch (err) {
     // Provider error messages/bodies can include input; never log visitor text.

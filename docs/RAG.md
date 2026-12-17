@@ -15,7 +15,11 @@ flowchart LR
     Chunker --> Embed[OpenAI embeddings]
     Embed --> Vectors[(Amazon S3 Vectors)]
 
-    Question[Visitor question] --> Query[Latest two user messages]
+    Question[Visitor question] --> Intent[Intent router]
+    Intent -->|Inventory or supported filter| Catalog[Approved document catalog]
+    Catalog --> Answer
+    Intent -->|Detail or comparison| Query[Entity-scoped query]
+    Intent -->|General question| Query
     Query --> Policy[Fixed or optional adaptive evidence limit]
     Policy --> Merge
     Query --> Local
@@ -30,6 +34,8 @@ flowchart LR
 ```
 
 ## Knowledge sources
+
+The deployed private snapshot is stored in DynamoDB in `portfolio-content`, with `pk=RAG_CORPUS` and `sk` equal to the configured `RAG_PRIVATE_CORPUS_SHA256`. Its local source is `private/rag/corpus.json`. The corresponding passages and snapshot identifier are in `private/rag/chunks.json` and `private/rag/manifest.json`. These files are ignored by Git and excluded from Next.js output tracing. See [the private evidence benchmark](RAG_EVIDENCE_BENCHMARK.md) for the review and publishing workflow.
 
 The current corpus combines:
 
@@ -82,6 +88,10 @@ Content saves do not trigger embeddings automatically. This lets me complete and
 
 ## Query and hybrid retrieval
 
+Intent-aware retrieval is enabled by default and configurable in RAG Control or through `RAG_INTENT_ROUTING=false`. Broad project and professional-experience questions use the complete approved document catalog. BB-8 groups projects and applications, academic work, and programming practice separately, and renders a short source-derived description for each matching document. Technology filters use reviewed classifications keyed by document ID, including intersections, unions, and successive follow-up filters. Review the classifications in `lib/rag/catalog.ts` when adding new documents so filtered lists can include newly approved projects accurately.
+
+Named project and role questions constrain semantic and lexical retrieval to the matching document IDs. Comparisons retrieve evidence separately for each subject and interleave it within the context budget. Other questions use the existing general retrieval and generation pipeline. Catalog answers require neither query embeddings nor generation calls. The existing context limit and ranker still apply to detailed questions. These changes reuse the published corpus and vector index.
+
 The chat route constructs the retrieval query from the latest two user messages. In semantic mode:
 
 1. OpenAI creates a query embedding using the same model and dimensions as the index.
@@ -102,6 +112,7 @@ The hybrid merge prevents broad semantic summary chunks from crowding out direct
 | Missing bucket or OpenAI configuration | `local-keyword` | `missing-config` |
 | Embedding or S3 query failure | `local-keyword` | `query-failed` |
 | Successful vector query | `s3-vectors` | None |
+| Catalog or filter request | `catalog` | None |
 | Evaluation explicitly requests local mode | `local-keyword` | `disabled` |
 
 The API response reports retrieval mode, match count, elapsed milliseconds, and whether fallback occurred. Retrieval failures never prevent the public portfolio from rendering.
@@ -112,7 +123,7 @@ The API response reports retrieval mode, match count, elapsed milliseconds, and 
 
 - Stable BB-8 identity, scope, style, grounding, and action policy.
 - Only the retrieved verified chunks rather than the complete corpus.
-- At most the latest six alternating user/assistant messages.
+- At most the latest six user/assistant messages, with user questions prioritized when preparing the bounded history.
 - A 5,000-character total conversation limit.
 - Maximum output of 1,000 tokens for the initial answer.
 - Low reasoning effort and medium text verbosity.
@@ -147,6 +158,7 @@ Tool output is treated as untrusted until `actionFromToolCall` validates it. BB-
 | `RAG_VECTOR_INDEX` | Vector index | Defaults to `portfolio-knowledge` |
 | `RAG_TOP_K` | Retrieved context count | Range 1–10; default 4 |
 | `RAG_MAX_DISTANCE` | Cosine-distance cutoff | Range 0–2; lower is stricter |
+| `RAG_INTENT_ROUTING` | Catalog answers and scoped detail retrieval | Enabled unless explicitly disabled |
 
 My recommended deployment baseline and code-level fallback are fixed maximum 4 chunks and distance 0.65. RAG Control stores `enabled`, `topK`, `maxDistance`, `strategy` (fixed/adaptive), `adaptiveMaxK`, and `contextTokenBudget` at `SETTINGS / RAG` in DynamoDB. Missing strategy preserves fixed mode. Retrieval setting changes do not require reindexing; chunk count controls evidence per request, not corpus size. Model, dimensions, bucket, and index remain deployment-level because changing them affects index compatibility.
 
