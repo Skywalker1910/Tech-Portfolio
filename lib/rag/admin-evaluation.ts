@@ -10,11 +10,13 @@ import { EVALUATION_PRICING, evaluationPrice, priceNanoUsd } from "./evaluation-
 import { evidenceCoverage, evidenceRedundancy, legacyHit, PaidBudget, type EvalCase } from "./evaluation";
 import { focusedRetrievalQuery, retrievalDecision, retrievalQuery } from "./policy";
 import { retrievalMetrics, type Qrel } from "./quality-metrics";
+import { ADMIN_INTENT_CASES, INTENT_CASES, evaluateIntentCase } from "./intent-evaluation";
+import { routePortfolioQuestion } from "./router";
 import { retrieveFromS3Vectors, retrievePortfolioContext } from "./retrieval";
 import type { PortfolioChunk, RetrievedChunk } from "./types";
 
 export const ADMIN_EVALUATION_CASES = ["dev-paraphrase-movies", "dev-career", "dev-followup-movie", "dev-missing-salary", "dev-ambiguous-it"] as const;
-export type AdminEvaluationPreset = "published" | "retrieval" | "answers";
+export type AdminEvaluationPreset = "published" | "retrieval" | "answers" | "intents";
 const PUBLISH_CHECKS = [
   { id:"publish-credit-validation", question:"Did Aditya train AT&T's credit model or validate its decisions?", document:"experience-amdocs-test-engineer", section:"Credit Decisioning Validation" },
   { id:"publish-grading-pipeline", question:"How does nbgrader restore hidden tests, grade submissions and provide feedback?", document:"experience-clemson-graduate-hourly", section:"Grading Pipeline & Reporting" },
@@ -38,6 +40,7 @@ export type AdminEvaluationReport = {
   approvedMaximumUsd:number; reservedMaximumUsd:number; paidCalls:number; elapsedMs:number; stopReason:string|null;
   humanReview:"not-reviewed";
   publication?:{ index:string; ranking:string; semanticEnabled:boolean; fixtures:number; skipped:number };
+  intentRows?:Awaited<ReturnType<typeof evaluateIntentCase>>[];
   configuration:{generationModel:string;embeddingModel:string;maxDistance:number;contextTokenBudget:number;generationOutputLimit:number};
 };
 export function evaluationPlan(preset:AdminEvaluationPreset) {
@@ -51,8 +54,10 @@ export function evaluationPlan(preset:AdminEvaluationPreset) {
   try { for (const price of prices) evaluationPrice(price.model); } catch { available = false; }
   return { preset, model, embeddingModel, prices, available, budgetUsd:.05, topK:[4,6,8], independentHitK:3,
     maxDistance:.65, contextTokenBudget:12000, maximumCalls:12, maximumDurationMs:20000,
-    dryRun:true, caseIds:ADMIN_EVALUATION_CASES, generationOutputLimit:500,
-    limitation:preset==="published"
+    dryRun:true, caseIds:ADMIN_EVALUATION_CASES, ...(preset==="intents"?{intentCaseIds:ADMIN_INTENT_CASES}:{}), generationOutputLimit:500,
+    limitation:preset==="intents"
+      ? "Tests full project and career lists, AI/ML and technology filters, a follow-up, detail retrieval, and a comparison using the saved settings and checked corpus."
+      :preset==="published"
       ? "Checks the active index before and after running up to five source-labeled questions with saved retrieval settings. No answers are generated."
       : "Small development smoke test. Answers require human rubric review. Budget and time limits can end a run early." };
 }
@@ -60,7 +65,7 @@ export function evaluationPlan(preset:AdminEvaluationPreset) {
 type Dependencies = {
   corpus:()=>Promise<PortfolioChunk[]>;
   verify:(corpus:PortfolioChunk[],signal:AbortSignal)=>Promise<unknown>;
-  search:(query:string,k:number,distance:number,signal:AbortSignal)=>Promise<RetrievedChunk[]>;
+  search:(query:string,k:number,distance:number,signal:AbortSignal,documentIds?:string[])=>Promise<RetrievedChunk[]>;
   client:OpenAI;
   pricingNow?:number;
   runtime?:()=>Promise<ReturnType<typeof effectiveRagSettings>>;
@@ -72,7 +77,7 @@ export async function runAdminEvaluation(preset:AdminEvaluationPreset, caseId:st
   const generationPrice = preset === "answers" ? evaluationPrice(model,injected?.pricingNow) : null;
   const client = injected?.client ?? new OpenAI({ apiKey:process.env.OPENAI_API_KEY, maxRetries:0, timeout:8000 });
   const deps:Dependencies = injected ?? { client, corpus:buildCurrentPortfolioChunks, verify:verifyEvaluationIndex,
-    search:(q,k,d,s)=>retrieveFromS3Vectors(q,client,k,d,s) };
+    search:(q,k,d,s,ids)=>retrieveFromS3Vectors(q,client,k,d,s,ids) };
   const started = performance.now(); const signal = AbortSignal.timeout(20000);
   const budget = new PaidBudget(12,150000,.05);
   const report:AdminEvaluationReport = { state:"incomplete", preset, startedAt:new Date().toISOString(), completedAt:"",
@@ -83,7 +88,31 @@ export async function runAdminEvaluation(preset:AdminEvaluationPreset, caseId:st
     const corpus = await deps.corpus(); signal.throwIfAborted();
     report.corpusHash = createHash("sha256").update(JSON.stringify(corpus)).digest("hex"); report.corpusChunks=corpus.length;
     await deps.verify(corpus,signal);
-    if (preset === "published") {
+    if (preset === "intents") {
+      const settings = await (deps.runtime?.() ?? getRagRuntimeSettings().then(effectiveRagSettings));
+      const problems=INTENT_CASES.filter(test=>(ADMIN_INTENT_CASES as readonly string[]).includes(test.id));
+      report.intentRows=[];
+      report.publication={index:getRagConfig().indexName,ranking:settings.ranking,semanticEnabled:settings.enabled&&settings.ranking!=="bm25",fixtures:problems.length,skipped:0};
+      report.configuration.maxDistance=settings.maxDistance;
+      report.configuration.contextTokenBudget=settings.contextTokenBudget;
+      for (const fixture of problems){
+        signal.throwIfAborted();
+        const row=await evaluateIntentCase(fixture,corpus,{settings,intentRouting:settings.intentRouting,focusedQuery:settings.focusedQuery,
+          retrieve:(query,options)=>retrievePortfolioContext(query,{...options,
+            semanticSearch:async(q,k,distance)=>{
+              signal.throwIfAborted();
+              budget.reserve(q,0,embeddingPrice);
+              return deps.search(q,k,distance,signal,options.documentIds);
+            },
+          }),
+        });
+        report.intentRows.push(row);
+        if((report.publication.semanticEnabled && row.mode!=="catalog"&&row.mode!=="s3-vectors")||row.rerankerStatus==="fallback")throw Error("Requested retrieval settings could not be evaluated");
+      }
+      await deps.verify(corpus,signal);
+      report.indexVerified=true;
+      report.state="complete";
+    } else if (preset === "published") {
       const settings = await (deps.runtime?.() ?? getRagRuntimeSettings().then(effectiveRagSettings));
       report.publication = {index:getRagConfig().indexName,ranking:settings.ranking,semanticEnabled:settings.enabled && settings.ranking!=="bm25",fixtures:PUBLISH_CHECKS.length,skipped:0};
       report.configuration.maxDistance = settings.maxDistance;
@@ -96,13 +125,16 @@ export async function runAdminEvaluation(preset:AdminEvaluationPreset, caseId:st
           report.publication.skipped++;
           continue;
         }
-        const result = await retrievePortfolioContext(fixture.question,{
-          corpus, mode:settings.enabled?"auto":"local", settings, ranking:settings.ranking,
-          semanticSearch:async(query,k,distance)=>{
-            budget.reserve(query,0,embeddingPrice);
-            return deps.search(query,k,distance,signal);
-          },
+        const routed=await routePortfolioQuestion([{role:"user",content:fixture.question}],{
+          corpus,mode:settings.enabled?"auto":"local",settings,ranking:settings.ranking,intentRouting:settings.intentRouting,
+          retrieve:(query,options)=>retrievePortfolioContext(query,{...options,
+            semanticSearch:async(q,k,distance)=>{
+              budget.reserve(q,0,embeddingPrice);
+              return deps.search(q,k,distance,signal,options.documentIds);
+            },
+          }),
         });
+        const result=routed.retrieval;
         if ((report.publication.semanticEnabled && result.mode!=="s3-vectors") || result.diagnostics?.rerankerStatus==="fallback") {
           throw new Error("Requested retrieval settings could not be evaluated");
         }

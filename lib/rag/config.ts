@@ -70,5 +70,6 @@ export function effectiveRagSettings(saved?: RagRuntimeSettings | null) {
     ranking: isRankingStrategy(saved?.ranking) ? saved.ranking : isRankingStrategy(envRanking) ? envRanking : "legacy" as const,
     candidateK: boundedInteger(saved?.candidateK, 30, 10, 100),
     focusedQuery: saved?.focusedQuery ?? process.env.RAG_FOCUSED_QUERY === "true",
+    intentRouting: saved?.intentRouting ?? process.env.RAG_INTENT_ROUTING !== "false",
   };
 }

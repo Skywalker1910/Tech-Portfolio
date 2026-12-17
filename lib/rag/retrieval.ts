@@ -45,6 +45,7 @@ export type RetrievalOptions = RetrievalPolicy & {
   maxDistance?: number;
   // Injection isolates offline evaluation/tests from DynamoDB and paid services.
   corpus?: PortfolioChunk[];
+  documentIds?: string[];
   settings?: RetrievalPolicy & { enabled?: boolean; maxDistance?: number; ranking?: RankingStrategy; candidateK?: number };
   semanticSearch?: (query: string, topK: number, maxDistance: number) => Promise<RetrievedChunk[]>;
 };
@@ -121,6 +122,7 @@ export async function retrieveFromS3Vectors(
   topK: number,
   maxDistance: number,
   signal?: AbortSignal,
+  documentIds?: string[],
 ): Promise<RetrievedChunk[]> {
   const config = getRagConfig();
   const embedding = await createQueryEmbedding(openai, query, signal);
@@ -135,6 +137,7 @@ export async function retrieveFromS3Vectors(
       topK,
       returnDistance: true,
       returnMetadata: true,
+      ...(documentIds?.length ? {filter:{documentId:{$in:documentIds}}} : {}),
     }), { abortSignal:signal });
 
     return (response.vectors ?? []).flatMap((vector) => {
@@ -175,7 +178,9 @@ export async function retrievePortfolioContext(
   const { topK, reason } = retrievalDecision(query, policy);
   const enabled = runtime?.enabled ?? config.enabled;
   const maxDistance = options.maxDistance ?? runtime?.maxDistance ?? config.maxDistance;
-  const liveChunks = options.corpus ?? (requestedMode === "local" ? buildPortfolioChunks() : await buildCurrentPortfolioChunks());
+  const availableChunks = options.corpus ?? (requestedMode === "local" ? buildPortfolioChunks() : await buildCurrentPortfolioChunks());
+  const documentIds = options.documentIds ? new Set(options.documentIds) : null;
+  const liveChunks = documentIds ? availableChunks.filter(chunk=>documentIds.has(chunk.documentId)) : availableChunks;
   const useS3 = requestedMode === "s3" || requestedMode === "semantic" || (requestedMode === "auto" && enabled);
   const ranking = options.ranking ?? runtime?.ranking ?? effectiveRagSettings().ranking;
   const candidateK = ranking === "legacy" ? topK : Math.min(100, Math.max(topK, Math.round(options.candidateK ?? runtime?.candidateK ?? 30) || 30));
@@ -212,11 +217,12 @@ export async function retrievePortfolioContext(
   }
 
   try {
-    const search = options.semanticSearch ?? ((q: string, k: number, distance: number) => retrieveFromS3Vectors(q, options.openai ?? new OpenAI({ apiKey: process.env.OPENAI_API_KEY }), k, distance));
+    const search = options.semanticSearch ?? ((q: string, k: number, distance: number) => retrieveFromS3Vectors(q, options.openai ?? new OpenAI({ apiKey: process.env.OPENAI_API_KEY }), k, distance,undefined,options.documentIds));
     const published = new Map(liveChunks.map(chunk => [chunk.id,chunk]));
     const semanticChunks = (await search(query, candidateK, maxDistance)).flatMap(chunk => {
       if (!qualifiesDistance(chunk, maxDistance)) return [];
-      if (requestedMode !== "auto") return [chunk];
+      if (documentIds && !documentIds.has(chunk.documentId)) return [];
+      if (requestedMode !== "auto" && !documentIds) return [chunk];
       const approved = published.get(chunk.id);
       return approved?.content === chunk.content ? [{ ...approved, distance: chunk.distance }] : [];
     });
@@ -237,9 +243,9 @@ export async function retrievePortfolioContext(
 export function getChatSources(chunks: RetrievedChunk[]): ChatSource[] {
   const seen = new Set<string>();
   return chunks.flatMap((chunk) => {
-    const key = chunk.href;
+    const key = chunk.href === "/arcade" ? "/games" : chunk.href;
     if (seen.has(key)) return [];
     seen.add(key);
-    return [{ title: chunk.title, section: chunk.section, href: chunk.href }];
+    return [{ title: chunk.title, section: chunk.section, href: key }];
   });
 }

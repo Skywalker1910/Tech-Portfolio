@@ -43,4 +43,19 @@ Select cross-encoder ranking only when the authenticated server-side pair-scorin
 
 The CLI's `--live` mode reads S3 Vectors and verifies the full index against the corpus before and after the run. It requires `--approve-paid` and explicit call, token, and dollar budgets. `--answers` generates answers with production-style instructions. `--judge` adds claim-level support, required-fact completeness, relevance, expected behavior and forbidden-claim annotations. Tool execution is outside this harness. Keep the generated-answer artifacts for review and compare both the answerable and refusal slices before rollout. For a reusable format, the private JSONL export includes the question, reference, response and retrieved contexts expected by Ragas-style evaluators. See [Ragas metric definitions](https://docs.ragas.io/en/latest/concepts/metrics/available_metrics/).
 
+## Intent routing and catalog evaluation
+
+Run `npm run rag:evaluate:intents` to compare the existing four-passage lexical baseline with intent routing using the same private corpus. This source-reviewed regression suite covers 56 questions, including whole-catalog enumeration, AI/ML and technology filters, work history, named-project questions, comparisons, and conversational follow-ups. It reports intent classification accuracy, macro entity precision, recall and F1, exact entity-set coverage, rendered-list correctness, p95 retrieval time, and the paired recall difference with a question-family bootstrap interval. The private report is saved to `private/rag/results/intent-comparison.json`. Baseline entity metrics refer to the evidence made available through retrieval. Catalog metrics additionally verify the rendered entries. The detailed-question metrics test evidence selection; generated-answer quality requires the answer assessment.
+
+In RAG Control, select **Intent and catalog coverage** under **Evaluate published knowledge** for an eight-question smoke test using the saved runtime settings. The existing full-index verification and $0.05 reservation ceiling apply. Catalog cases can run without invoking the embedding or generation API. Scoped detail and comparison queries use the active retrieval settings. Review any failed or missing-label cases following a corpus update.
+
+For the larger detailed-evidence benchmark, compare the following offline runs against the same held-out cases:
+
+```powershell
+npm run rag:benchmark -- --split=heldout --strategies=legacy --name=intent-baseline-detail-heldout
+npm run rag:benchmark -- --split=heldout --strategies=legacy --intent-routing --name=routed-detail-heldout
+```
+
+Use `--intent-routing` together with the existing paid options for an approved live semantic and generated-answer comparison. Inventory responses are scored through the entity-coverage suite, while the passage-ranking aggregate excludes catalog responses. Cached dense and cross-encoder comparisons require separately exported scoped candidates and are currently limited to the standard retrieval benchmark. Independently authored and judged intent questions plus human review of generated answers are needed to estimate generalization beyond the regression suite.
+
 Start with a budgeted smoke sample, and double-check factual claims and refusals by hand. Track answer quality, p95 response time, token use, and retrieval fallback alongside the ranking metrics. The existing public CI suite covers the bundled regression questions and synthetic ranking and privacy checks. Keep private case and evidence artifacts on the private evaluation machine or its private artifact store.

@@ -79,5 +79,6 @@ export type RagRuntimeSettings = {
   ranking?: import("../rag/ranking").RankingStrategy;
   candidateK?: number;
   focusedQuery?: boolean;
+  intentRouting?: boolean;
   updatedAt?: string;
 };

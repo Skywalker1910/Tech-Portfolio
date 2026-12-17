@@ -51,6 +51,7 @@ type AiInputProps = {
   placeholder?: string;
   style?: React.CSSProperties;
   rows?: number;
+  maxLength?: number;
   mainColor?: string;
   backgroundColor?: string;
   onSubmit?: (value: string) => void | Promise<void>;
@@ -65,6 +66,7 @@ export default function AiInput({
   mainColor = "var(--hero-accent)",
   backgroundColor = "var(--surface)",
   rows = 1,
+  maxLength,
   onSubmit,
   animationStyle = "orbit",
 }: AiInputProps) {
@@ -211,6 +213,7 @@ export default function AiInput({
           onClick={(e) => { e.stopPropagation(); e.preventDefault(); textareaRef.current?.focus(); }}
           style={{ resize: "none", ...style }}
           rows={rows}
+          maxLength={maxLength}
           className={cn("w-full px-3 py-2.5 text-[var(--text)] bg-transparent outline-none text-sm", className)}
         />
         <div className="flex items-center justify-end p-1.5 gap-1">
